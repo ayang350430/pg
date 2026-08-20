@@ -1,0 +1,36 @@
+-- Admin extension (run after main schema or via init-mysql)
+
+CREATE TABLE IF NOT EXISTS admin_users (
+  id BIGINT PRIMARY KEY,
+  username VARCHAR(64) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('admin', 'agent') NOT NULL DEFAULT 'agent',
+  permissions JSON NOT NULL,
+  enabled TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS admin_tokens (
+  token VARCHAR(64) PRIMARY KEY,
+  admin_id BIGINT NOT NULL,
+  created_at BIGINT NOT NULL,
+  INDEX idx_admin_tokens_admin (admin_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS promo_settings (
+  module_key VARCHAR(32) PRIMARY KEY,
+  title VARCHAR(255) NOT NULL DEFAULT '',
+  bonus_percent DECIMAL(5,2) NOT NULL DEFAULT 0,
+  min_deposit DECIMAL(12,2) NOT NULL DEFAULT 0,
+  content MEDIUMTEXT,
+  content_i18n JSON NULL,
+  enabled TINYINT(1) NOT NULL DEFAULT 1,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  setting_key VARCHAR(32) PRIMARY KEY,
+  setting_value JSON NOT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

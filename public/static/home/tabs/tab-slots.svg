@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="slot-body" x1="10" y1="8" x2="34" y2="42" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4A6FA5"/>
+      <stop offset="1" stop-color="#2C4A78"/>
+    </linearGradient>
+    <linearGradient id="slot-gold" x1="10" y1="8" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5D060"/>
+      <stop offset="1" stop-color="#C9A227"/>
+    </linearGradient>
+    <linearGradient id="slot-screen" x1="14" y1="16" x2="30" y2="28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FBFF"/>
+      <stop offset="1" stop-color="#DCE8F7"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="8" width="24" height="32" rx="4.5" fill="url(#slot-body)" stroke="url(#slot-gold)" stroke-width="2"/>
+  <rect x="14" y="14" width="16" height="14" rx="2.2" fill="url(#slot-screen)"/>
+  <path d="M19.2 15.2v11.6M24.8 15.2v11.6" stroke="#B8C9DE" stroke-width="1.2"/>
+  <path d="M16.2 25.2l1.7-7.4h1.55l-1.7 7.4H16.2zm4.35 0l1.7-7.4h1.55l-1.7 7.4h-1.55zm4.35 0l1.7-7.4H28.2l-1.7 7.4h-1.55z" fill="#D94A38"/>
+  <rect x="15.5" y="31.5" width="13" height="3.8" rx="1.9" fill="url(#slot-gold)"/>
+  <path d="M34 18.5v8.5" stroke="#C9A227" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="34" cy="15.2" r="3.1" fill="url(#slot-gold)" stroke="#8A6508" stroke-width="0.8"/>
+</svg>

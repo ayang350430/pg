@@ -1,0 +1,281 @@
+[
+  {
+    "id": "mahjong-ways2",
+    "name": "麻将胡了2",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#2ecc71",
+    "hot": true,
+    "image": "https://aybk.cn/uploads/20240111/f44c1e3c5f60f9152c9ae4f424da2814.webp",
+    "namePt": "Mahjong Ways 2"
+  },
+  {
+    "id": "treasures-aztec",
+    "name": "寻宝黄金城",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#f39c12",
+    "hot": true,
+    "image": "https://aybk.cn/uploads/20240111/80cab95d0d952695144b7c4a35acae00.webp",
+    "namePt": "Treasures of Aztec"
+  },
+  {
+    "id": "leprechaun",
+    "name": "爱尔兰精灵",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#27ae60",
+    "image": "https://aybk.cn/uploads/20240111/6e324792ea85322b9e4c809409333a4a.webp",
+    "namePt": "Leprechaun Riches"
+  },
+  {
+    "id": "lucky-neko",
+    "name": "招财喵",
+    "provider": "pg",
+    "category": "popular",
+    "color": "#e91e63",
+    "hot": true,
+    "image": "https://aybk.cn/uploads/20240111/af91e5052e702d3269cad66ad9d25838.webp",
+    "namePt": "Lucky Neko"
+  },
+  {
+    "id": "wild-bounty",
+    "name": "赏金大对决",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#8e44ad",
+    "image": "https://aybk.cn/uploads/20240111/92157ad5160787fb1125b02692342a64.webp",
+    "namePt": "Wild Bounty Showdown"
+  },
+  {
+    "id": "captain-bounty",
+    "name": "赏金船长",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#2980b9",
+    "image": "https://aybk.cn/uploads/20240111/eaba2bf182cb77579caefa91ec68ddf9.webp",
+    "namePt": "Captain's Bounty"
+  },
+  {
+    "id": "qilin",
+    "name": "麒麟送宝",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#16a085",
+    "image": "https://aybk.cn/uploads/20240111/532b05327f8fefbbf623f61b83a41ea1.webp",
+    "namePt": "Ways of the Qilin"
+  },
+  {
+    "id": "dragon-hunt",
+    "name": "寻龙探宝",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#c0392b",
+    "image": "https://aybk.cn/uploads/20240111/744330ac88b1d01004d13052b28cb0f4.webp",
+    "namePt": "Dragon Hatch"
+  },
+  {
+    "id": "wild-heist",
+    "name": "亡灵大盗",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#7f8c8d",
+    "image": "https://aybk.cn/uploads/20240111/4195f4b4ffaa4cb760b88c17af079f22.webp",
+    "namePt": "Heist Stakes"
+  },
+  {
+    "id": "money-tree",
+    "name": "黄金摇钱树",
+    "provider": "pg",
+    "category": "hall",
+    "color": "#f1c40f",
+    "image": "https://aybk.cn/uploads/20240111/36057e3036558b42977c2a17e13221d4.webp",
+    "namePt": "Prosperity Fortune Tree"
+  },
+  {
+    "id": "fortune-ox",
+    "name": "十倍金牛",
+    "provider": "pg",
+    "category": "popular",
+    "color": "#d35400",
+    "hot": true,
+    "image": "https://aybk.cn/uploads/20240111/e076276c5a70d8c7113c986cdc63a005.webp",
+    "namePt": "Fortune Ox"
+  },
+  {
+    "id": "queen-bounty",
+    "name": "赏金女王",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#9b59b6",
+    "image": "https://aybk.cn/uploads/20240111/8929f35715848750c2b2308b1b21225f.webp",
+    "namePt": "Queen of Bounty"
+  },
+  {
+    "id": "gem-saviour",
+    "name": "宝石传奇",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#1abc9c",
+    "image": "https://aybk.cn/uploads/20240111/a0cd8d19c0ea5cfe3f9fe45a903fe3e9.webp",
+    "namePt": "Gem Saviour"
+  },
+  {
+    "id": "fortune-rabbit",
+    "name": "金钱兔",
+    "provider": "pg",
+    "category": "popular",
+    "color": "#e84393",
+    "hot": true,
+    "image": "https://aybk.cn/uploads/20240111/d199ae30b5cbfb28c5760a94700d05e3.webp",
+    "namePt": "Fortune Rabbit"
+  },
+  {
+    "id": "fortune-tiger",
+    "name": "虎虎生财",
+    "provider": "pg",
+    "category": "popular",
+    "color": "#ff6b35",
+    "hot": true,
+    "image": "https://aybk.cn/uploads/20240111/6e19464f046b49b31524bb89078fad0e.webp",
+    "namePt": "Fortune Tiger"
+  },
+  {
+    "id": "dragon-hunt2",
+    "name": "寻龙探宝2",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#6c5ce7",
+    "image": "https://aybk.cn/uploads/20240111/744330ac88b1d01004d13052b28cb0f4.webp",
+    "namePt": "Dragon Hatch"
+  },
+  {
+    "id": "macau-dream",
+    "name": "澳门壕梦",
+    "provider": "pg",
+    "category": "hall",
+    "color": "#fd79a8",
+    "image": "https://aybk.cn/uploads/20240111/975f75565fb4da9ecd1a0af87afe94d3.webp",
+    "namePt": "Dreams of Macau"
+  },
+  {
+    "id": "snow-rush",
+    "name": "冰雪大冲关",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#74b9ff",
+    "image": "https://aybk.cn/uploads/20240111/44c05bce1d2c815e53b325f2ae66e79d.webp",
+    "namePt": "The Great Icescape"
+  },
+  {
+    "id": "fortune-dragon",
+    "name": "金龙送宝",
+    "provider": "pg",
+    "category": "popular",
+    "color": "#e17055",
+    "image": "https://cdn.bbrjogo.com/new-pg/B1C2AAF70813648C6A22001C7FD7318E.png",
+    "namePt": "Fortune Dragon"
+  },
+  {
+    "id": "candy-bonanza",
+    "name": "糖果派对",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#ff7675",
+    "image": "https://aybk.cn/uploads/20240111/ff8560928c9dbb10b140a6f2584cdd15.webp",
+    "namePt": "Candy Bonanza"
+  },
+  {
+    "id": "ganesha-fortune",
+    "name": "象财神",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#fdcb6e",
+    "image": "https://aybk.cn/uploads/20240111/acf647819a35e971042adc3642a36284.webp",
+    "namePt": "Ganesha Fortune"
+  },
+  {
+    "id": "fortune-mouse",
+    "name": "鼠鼠福福",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#a29bfe",
+    "image": "https://aybk.cn/uploads/20240111/86f5216cf29912d184ff17f272a3e6a0.webp",
+    "namePt": "Fortune Mouse"
+  },
+  {
+    "id": "mahjong-ways",
+    "name": "麻将胡了",
+    "provider": "pg",
+    "category": "popular",
+    "color": "#00b894",
+    "hot": true,
+    "image": "https://aybk.cn/uploads/20240111/dac28515f723cbe2e191e1348b3211eb.webp",
+    "namePt": "Mahjong Ways"
+  },
+  {
+    "id": "speed-winner",
+    "name": "极速赢家",
+    "provider": "pg",
+    "category": "slots",
+    "color": "#636e72",
+    "image": "https://aybk.cn/uploads/20240111/d9def69e9b27473e9b2f35cbc9a914f2.webp",
+    "namePt": "Speed Winner"
+  },
+  {
+    "id": "golden-empire",
+    "name": "黄金帝国",
+    "provider": "jili",
+    "category": "live",
+    "color": "#f39c12",
+    "hot": true,
+    "image": "https://cdn.api-bet.com/game/image/square/jili/en/goldenempire.webp",
+    "namePt": "Golden Empire"
+  },
+  {
+    "id": "super-ace",
+    "name": "超级王牌",
+    "provider": "jili",
+    "category": "live",
+    "color": "#e74c3c",
+    "hot": true,
+    "image": "https://cdn.api-bet.com/game/image/square/jili/en/superace.webp",
+    "namePt": "Super Ace"
+  },
+  {
+    "id": "boxing-king",
+    "name": "拳王",
+    "provider": "jili",
+    "category": "vivo",
+    "color": "#3498db",
+    "image": "https://cdn.api-bet.com/game/image/square/jili/en/boxingking.webp",
+    "namePt": "Boxing King"
+  },
+  {
+    "id": "sweet-bonanza",
+    "name": "糖果派对",
+    "provider": "pp",
+    "category": "slots",
+    "color": "#e91e63",
+    "image": "https://aybk.cn/uploads/20240111/3898751d1911ca6b998d76ee00e3495b.webp",
+    "namePt": "Sweet Bonanza"
+  },
+  {
+    "id": "gates-olympus",
+    "name": "奥林匹斯",
+    "provider": "pp",
+    "category": "slots",
+    "color": "#9b59b6",
+    "image": "https://aybk.cn/uploads/20240111/fb1515608ce6c7bcc32d8f70b7ecc97d.webp",
+    "namePt": "Gates of Olympus"
+  },
+  {
+    "id": "jdb-fish",
+    "name": "财神捕鱼",
+    "provider": "jdb",
+    "category": "vivo",
+    "color": "#1abc9c",
+    "image": "https://cdn.api-bet.com/game/image/square/jdb/en/caishenfishing.webp",
+    "namePt": "Caishen Fishing"
+  }
+]

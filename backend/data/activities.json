@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "title": "Invite Friends Rewards",
+    "stub": "Invite Friends Rewards",
+    "image": "/static/images/jogos/ad_1.png",
+    "content": "<p>Invite friends and recharge R$15 or more to earn R$10 bonus per valid referral.</p>"
+  },
+  {
+    "id": 2,
+    "title": "First Deposit Bonus",
+    "stub": "Up to 120% on first deposit",
+    "image": "/static/images/jogos/ad_2.png",
+    "content": "<p>Get up to 120% bonus on your first deposit. Complete 5x wagering to unlock withdrawal.</p>"
+  }
+]

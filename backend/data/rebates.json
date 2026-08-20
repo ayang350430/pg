@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "userId": 1,
+    "money": 12.5,
+    "memo": "Daily rebate 5%",
+    "createdAt": "2026-06-28 08:00"
+  },
+  {
+    "id": 2,
+    "userId": 1,
+    "money": 8,
+    "memo": "Weekly cashback",
+    "createdAt": "2026-06-21 08:00"
+  }
+]

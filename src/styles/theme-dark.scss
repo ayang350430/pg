@@ -1,0 +1,800 @@
+/* 前台暗色主题：注册成功页 / 个人中心切换后全局生效 */
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  .main-layout {
+    background: var(--bg-primary) !important;
+  }
+
+  .casino-nav {
+    background: var(--bg-card) !important;
+    border-top-color: var(--border) !important;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.25) !important;
+
+    &__item {
+      color: var(--text-muted);
+
+      &--active {
+        color: var(--accent-gold);
+      }
+    }
+  }
+
+  .super-home {
+    background: var(--bg-secondary) !important;
+    color: var(--text-primary);
+
+    &__header,
+    &__user-panel,
+    &__section,
+    &__featured,
+    &__mini-card,
+    &__game-cover,
+    &__footer,
+    &__notice,
+    &__banner-wrap {
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
+      color: var(--text-primary);
+    }
+
+    &__user-name,
+    &__section-title,
+    &__section-sub,
+    &__featured-name,
+    &__featured-sub,
+    &__mini-name,
+    &__game-name,
+    &__notice-text,
+    &__loading,
+    &__lobby-entry-hint,
+    &__footer-copy {
+      color: var(--text-primary) !important;
+    }
+
+    &__mini-sub,
+    &__featured-sub,
+    &__notice-text {
+      color: var(--text-muted) !important;
+    }
+
+    &__quick-icon,
+    &__user-avatar,
+    &__icon-btn--round,
+    &__featured-icons span,
+    &__game-skeleton {
+      background: var(--bg-elevated) !important;
+    }
+
+    &__game-cover--fallback {
+      background: linear-gradient(145deg, var(--bg-elevated), var(--bg-card)) !important;
+    }
+
+    &__auth-btn--login {
+      background: var(--bg-card) !important;
+    }
+
+    &__header {
+      box-shadow: 0 1px 0 var(--border) !important;
+    }
+
+    &__user-name,
+    &__section-title,
+    &__game-name,
+    &__mini-name {
+      color: var(--text-primary) !important;
+    }
+
+    &__user-avatar,
+    &__icon-btn--round {
+      background: var(--bg-elevated) !important;
+      border-color: var(--border) !important;
+      color: var(--text-secondary) !important;
+    }
+
+    &__quick-btn {
+      color: var(--text-secondary) !important;
+    }
+
+    &__pill:not(.super-home__pill--active) {
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
+      color: var(--text-muted) !important;
+    }
+
+    &__auth-btn--login {
+      background: var(--bg-card) !important;
+      color: var(--accent-gold) !important;
+    }
+
+    &__mini-sub,
+    &__game-provider,
+    &__footer-copy {
+      color: var(--text-muted) !important;
+    }
+
+    &__banner-dot {
+      background: rgba(255, 255, 255, 0.35) !important;
+
+      &--active {
+        background: var(--accent-gold) !important;
+      }
+    }
+  }
+
+  .drawer__panel {
+    background: var(--bg-card) !important;
+    color: var(--text-primary);
+  }
+
+  .drawer__item {
+    color: var(--text-primary) !important;
+    border-bottom-color: var(--border) !important;
+    background: var(--bg-elevated) !important;
+
+    &:hover {
+      background: var(--bg-card) !important;
+    }
+  }
+
+  .big-winners,
+  .app-banner {
+    background: var(--bg-card) !important;
+    border-color: var(--border) !important;
+    box-shadow: none !important;
+  }
+
+  .big-winners__title,
+  .app-banner__text strong {
+    color: var(--text-primary) !important;
+  }
+
+  .big-winners__user,
+  .app-banner__text span {
+    color: var(--text-muted) !important;
+  }
+
+  .big-winners__thumb {
+    background: var(--bg-elevated) !important;
+  }
+
+  .odometer-digit {
+    background: var(--bg-card) !important;
+    border-color: var(--border) !important;
+
+    &__num {
+      color: var(--text-primary) !important;
+    }
+  }
+
+  .page-nav {
+    background: var(--bg-card) !important;
+    border-bottom-color: var(--border) !important;
+    color: var(--text-primary);
+
+    &__back,
+    &__title {
+      color: var(--text-primary) !important;
+    }
+  }
+
+  .auth-shell__backdrop {
+    background: rgba(0, 0, 0, 0.72) !important;
+  }
+
+  .auth-panel {
+    background: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45) !important;
+
+    &__brands {
+      border-bottom-color: var(--border) !important;
+    }
+
+    &__brand-divider {
+      background: var(--border) !important;
+    }
+
+    &__field {
+      background: var(--bg-elevated) !important;
+      border-color: var(--border) !important;
+
+      input {
+        color: var(--text-primary) !important;
+      }
+    }
+
+    &__register-pill {
+      background: var(--bg-elevated) !important;
+      color: var(--text-secondary) !important;
+    }
+
+    &__footer-btn {
+      color: var(--text-secondary) !important;
+    }
+  }
+
+  .reg-success {
+    background: var(--bg-primary) !important;
+
+    &__title {
+      color: var(--text-primary) !important;
+    }
+
+    &__subtitle {
+      color: var(--text-muted) !important;
+    }
+
+    &__theme-title {
+      color: var(--text-primary) !important;
+    }
+
+    &__theme-item {
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
+      color: var(--text-primary) !important;
+
+      &--active {
+        border-color: var(--accent-hover) !important;
+      }
+    }
+
+    &__skip {
+      color: var(--text-muted) !important;
+    }
+  }
+
+  .profile-hub,
+  .wallet-hub {
+    background: var(--bg-secondary) !important;
+  }
+
+  .profile-hub {
+    --profile-shell-bg: color-mix(in srgb, var(--accent-gold) 16%, var(--bg-elevated)) !important;
+    --profile-shell-border: rgba(123, 97, 199, 0.28) !important;
+    --profile-card-shadow: 0 2px 16px rgba(0, 0, 0, 0.28) !important;
+
+    &__head,
+    &__card,
+    &__utilities,
+    &__logout {
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
+    }
+
+    &__head {
+      background:
+        linear-gradient(145deg, rgba(123, 97, 199, 0.14) 0%, var(--bg-card) 55%) !important;
+      border-color: rgba(123, 97, 199, 0.24) !important;
+    }
+
+    &__vip {
+      background:
+        radial-gradient(110% 70% at 100% 0%, rgba(123, 97, 199, 0.16) 0%, transparent 52%),
+        var(--bg-card) !important;
+      border-color: rgba(123, 97, 199, 0.24) !important;
+    }
+
+    &__meta h1,
+    &__balance-value,
+    &__activity-head h3,
+    &__utility,
+    &__perk,
+    &__grid-item {
+      color: var(--text-primary) !important;
+    }
+
+    &__id,
+    &__vip-hint,
+    &__balance-label,
+    &__balance-sub,
+    &__activity-head p,
+    &__copy {
+      color: var(--text-muted) !important;
+    }
+
+    &__head-btn,
+    &__perk-icon,
+    &__grid-icon,
+    &__utility-icon {
+      background: var(--profile-shell-bg) !important;
+      border-color: var(--profile-shell-border) !important;
+      color: var(--text-secondary) !important;
+    }
+
+    &__head-btn .iconfont,
+    &__perk-icon,
+    &__grid-icon,
+    &__utility-icon {
+      color: #cbb8ff !important;
+    }
+
+    &__vip-tag--next {
+      color: var(--text-muted) !important;
+      background: rgba(123, 97, 199, 0.12) !important;
+    }
+
+    &__notice {
+      background: rgba(123, 97, 199, 0.1) !important;
+      color: #cbb8ff !important;
+      border-color: rgba(123, 97, 199, 0.24) !important;
+    }
+
+    &__link {
+      color: #cbb8ff !important;
+    }
+
+    &__balance-btn {
+      color: var(--text-secondary) !important;
+    }
+
+    &__avatar-edit {
+      background: var(--bg-elevated) !important;
+    }
+
+    &__utility {
+      border-bottom-color: var(--border) !important;
+    }
+
+    &__logout {
+      color: #ff6b6b !important;
+      border-color: rgba(214, 69, 69, 0.35) !important;
+    }
+  }
+
+  .wallet-hub {
+    &__hero {
+      background: linear-gradient(145deg, rgba(212, 168, 75, 0.14) 0%, var(--bg-card) 55%) !important;
+      border-color: rgba(212, 168, 75, 0.2) !important;
+    }
+
+    &__hero-amount {
+      color: var(--text-primary) !important;
+    }
+
+    &__tab--active {
+      background: rgba(212, 168, 75, 0.12) !important;
+    }
+
+    &__panel-head {
+      background: linear-gradient(90deg, rgba(212, 168, 75, 0.08), transparent 70%) !important;
+    }
+
+    &__chip--active,
+    &__amount--active {
+      background: rgba(212, 168, 75, 0.1) !important;
+    }
+
+    &__notice {
+      background: rgba(212, 168, 75, 0.08) !important;
+      color: #cbb8ff !important;
+    }
+  }
+
+  .slots-lobby,
+  .vip-hub,
+  .invite-hub,
+  .events-hub,
+  .notice-page,
+  .settings-page,
+  .wallet-hub,
+  .auth-page {
+    background: var(--bg-secondary) !important;
+    color: var(--text-primary);
+  }
+
+  .card {
+    background: var(--bg-card) !important;
+    border-color: var(--border) !important;
+    color: var(--text-primary);
+  }
+
+  /* 后台使用独立主题变量，不受前台 card 覆盖 */
+  .admin-shell .card,
+  .admin-shell .admin-page__card {
+    background: var(--adm-card) !important;
+    border-color: var(--adm-card-border) !important;
+    color: var(--adm-text) !important;
+    box-shadow: var(--adm-shadow) !important;
+  }
+
+  .admin-shell .text-muted {
+    color: var(--adm-text-3) !important;
+  }
+
+  .slots-lobby {
+    &__header,
+    &__platforms,
+    &__toolbar,
+    &__body,
+    &__platform,
+    &__select-btn,
+    &__select-menu,
+    &__select--static,
+    &__search {
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
+    }
+
+    &__back,
+    &__title,
+    &__name,
+    &__select-item {
+      color: var(--text-primary) !important;
+    }
+
+    &__platform-label,
+    &__select-prefix,
+    &__loading,
+    &__select-arrow,
+    &__search-icon {
+      color: var(--text-muted) !important;
+    }
+
+    &__platform:not(.slots-lobby__platform--active) .slots-lobby__platform-label,
+    &__select-value {
+      color: var(--text-muted) !important;
+    }
+
+    &__platform-icon {
+      background: var(--bg-elevated) !important;
+
+      &--heart {
+        background: rgba(231, 76, 60, 0.12) !important;
+      }
+    }
+
+    &__select-item:hover {
+      background: var(--bg-elevated) !important;
+    }
+
+    &__search input {
+      color: var(--text-primary) !important;
+
+      &::placeholder {
+        color: var(--text-muted) !important;
+      }
+    }
+
+    &__cover {
+      background: var(--bg-elevated) !important;
+
+      &--fallback {
+        background: linear-gradient(145deg, var(--bg-elevated), var(--bg-card)) !important;
+      }
+    }
+
+    &__skeleton {
+      background: linear-gradient(
+        90deg,
+        var(--bg-elevated) 25%,
+        var(--bg-card) 50%,
+        var(--bg-elevated) 75%
+      ) !important;
+    }
+
+    &__fallback {
+      color: var(--text-muted) !important;
+    }
+
+    &__fav {
+      background: rgba(30, 30, 30, 0.88) !important;
+      color: var(--text-muted) !important;
+
+      &--on {
+        background: rgba(30, 30, 30, 0.95) !important;
+        color: #e74c3c !important;
+      }
+    }
+  }
+
+  .vip-hub {
+    &__status,
+    &__detail,
+    &__compare,
+    &__guest-card {
+      background: var(--bg-card) !important;
+      box-shadow: none !important;
+    }
+
+    &__status-name,
+    &__detail-head h2,
+    &__section-title {
+      color: var(--text-primary) !important;
+    }
+
+    &__status-label,
+    &__status-hint,
+    &__detail-kicker,
+    &__row,
+    &__progress-meta,
+    &__progress-sub,
+    &__perk,
+    &__guest-card p {
+      color: var(--text-muted) !important;
+    }
+
+    &__tab:not(.vip-hub__tab--active) {
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
+      color: var(--text-muted) !important;
+    }
+
+    &__row {
+      border-bottom-color: var(--border) !important;
+    }
+
+    &__status-bar,
+    &__progress-bar {
+      background: var(--bg-elevated) !important;
+    }
+
+    &__btn--ghost {
+      background: var(--bg-elevated) !important;
+      border-color: var(--border) !important;
+      color: var(--text-secondary) !important;
+    }
+
+    &__table {
+      th { color: var(--text-muted) !important; }
+      td { color: var(--text-secondary) !important; }
+      th,
+      td { border-bottom-color: var(--border) !important; }
+
+      tbody tr:hover {
+        background: var(--bg-elevated) !important;
+      }
+    }
+
+    &__table-row--active {
+      background: rgba(212, 168, 75, 0.12) !important;
+    }
+  }
+
+  .invite-hub {
+    &__pyramid,
+    &__code-card,
+    &__link-card,
+    &__steps,
+    &__rules,
+    &__tier-card,
+    &__stat,
+    &__commission-hint {
+      background: var(--bg-card) !important;
+      box-shadow: none !important;
+    }
+
+    &__tab:not(.invite-hub__tab--active) {
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
+      color: var(--text-muted) !important;
+    }
+
+    &__desc,
+    &__label,
+    &__tier-stats,
+    &__tier-empty,
+    &__member-date,
+    &__rules ul,
+    &__commission-hint,
+    &__pyramid-you {
+      color: var(--text-muted) !important;
+    }
+
+    &__hero-title,
+    &__section-title,
+    &__tier-head h3,
+    &__member-name,
+    &__stat-value {
+      color: var(--text-primary) !important;
+    }
+
+    &__link-field code {
+      background: var(--bg-elevated) !important;
+      border-color: var(--border) !important;
+      color: var(--text-secondary) !important;
+    }
+
+    &__step {
+      background: var(--bg-elevated) !important;
+      border-color: var(--border) !important;
+
+      p { color: var(--text-muted) !important; }
+    }
+
+    &__pyramid-avatar {
+      background: var(--bg-elevated) !important;
+      border-color: var(--border) !important;
+    }
+
+    &__pyramid-tier--green .invite-hub__pyramid-bar {
+      background: rgba(74, 222, 128, 0.1) !important;
+      border-color: rgba(74, 222, 128, 0.25) !important;
+    }
+
+    &__pyramid-tier--yellow .invite-hub__pyramid-bar {
+      background: rgba(250, 204, 21, 0.1) !important;
+      border-color: rgba(250, 204, 21, 0.25) !important;
+    }
+
+    &__pyramid-tier--orange .invite-hub__pyramid-bar {
+      background: rgba(251, 146, 60, 0.1) !important;
+      border-color: rgba(251, 146, 60, 0.25) !important;
+    }
+
+    &__pyramid-label {
+      color: var(--text-secondary) !important;
+    }
+
+    &__members {
+      border-top-color: var(--border) !important;
+    }
+
+    &__member {
+      border-bottom-color: var(--border) !important;
+    }
+
+    &__tier-badge {
+      background: var(--bg-elevated) !important;
+      color: var(--text-muted) !important;
+    }
+
+    &__stat {
+      border-color: var(--border) !important;
+
+      &--gold {
+        background: rgba(212, 168, 75, 0.1) !important;
+        border-color: rgba(212, 168, 75, 0.3) !important;
+      }
+    }
+
+    &__commission-hint {
+      border-color: var(--border) !important;
+    }
+  }
+
+  .events-hub {
+    &__mission,
+    &__card,
+    &__empty,
+    &__shortcut,
+    &__refresh {
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
+      box-shadow: none !important;
+    }
+
+    &__tab:not(.events-hub__tab--active) {
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
+      color: var(--text-muted) !important;
+    }
+
+    &__mission-top strong,
+    &__card-text h3 {
+      color: var(--text-primary) !important;
+    }
+
+    &__count,
+    &__mission-countdown,
+    &__card-text p,
+    &__empty p,
+    &__shortcut {
+      color: var(--text-muted) !important;
+    }
+
+    &__card-arrow {
+      background: var(--bg-elevated) !important;
+    }
+
+    &__card-media {
+      background: var(--bg-elevated) !important;
+    }
+
+    &__mission {
+      border-color: rgba(212, 168, 75, 0.25) !important;
+    }
+
+    &__mission-icon {
+      background: rgba(212, 168, 75, 0.12) !important;
+      border-color: rgba(212, 168, 75, 0.25) !important;
+    }
+
+    &__mission-pool {
+      color: var(--accent-gold) !important;
+    }
+  }
+
+  .home-user-panel {
+    background:
+      radial-gradient(100% 80% at 100% 0%, rgba(123, 97, 199, 0.16) 0%, transparent 55%),
+      linear-gradient(180deg, var(--bg-card) 0%, color-mix(in srgb, var(--bg-card) 90%, var(--accent) 10%) 100%) !important;
+    border-color: var(--border) !important;
+    box-shadow: none !important;
+
+    &__top {
+      border-bottom-color: var(--border) !important;
+    }
+
+    &__name,
+    &__balance-amount {
+      color: var(--text-primary) !important;
+    }
+
+    &__avatar {
+      background: color-mix(in srgb, var(--accent) 16%, var(--bg-elevated)) !important;
+      color: var(--accent-gold-light) !important;
+    }
+
+    &__action-label {
+      color: var(--text-secondary) !important;
+    }
+  }
+
+  .pg-entry {
+    background: var(--bg-card) !important;
+    border-color: var(--border) !important;
+    box-shadow: none !important;
+
+    &__left {
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--bg-card) 94%, transparent) 0%,
+        color-mix(in srgb, var(--bg-card) 78%, transparent) 72%,
+        transparent 100%
+      ) !important;
+    }
+
+    &__title {
+      color: var(--text-primary) !important;
+    }
+
+    &__subtitle {
+      color: var(--text-muted) !important;
+    }
+  }
+
+  .partner-hall,
+  .partner-members,
+  .partner-rules {
+    background: var(--bg-secondary) !important;
+    color: var(--text-primary);
+
+    &__nav,
+    &__overview,
+    &__tabs,
+    &__member-stats,
+    &__finance,
+    &__card,
+    &__hero {
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
+    }
+
+    &__nav-title,
+    &__overview-value,
+    &__member-value,
+    &__finance-value,
+    &__hero-title,
+    &__card-title {
+      color: var(--text-primary) !important;
+    }
+
+    &__overview-label,
+    &__member-label,
+    &__finance-label,
+    &__hero-sub,
+    &__list {
+      color: var(--text-muted) !important;
+    }
+
+    &__tab:not(&__tab--active) {
+      color: var(--text-muted) !important;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--accent-soft-bg) !important;
+    }
+  }
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "username": "demo",
+    "passwordHash": "$2a$10$Njcd8rMGnFgO07H2B5NAseqVWM7Jwd.16wgdOVd/nVsuTxdLuYTzq",
+    "phone": "+55 11 99999-0000",
+    "vipLevel": 1,
+    "memberSince": "2026-01-15",
+    "balance": 1788.5,
+    "gameBalance": 0,
+    "totalRecharge": 800,
+    "totalBet": 3500,
+    "inviteCode": "DEMO001",
+    "pixBound": true,
+    "payerCPF": "12345678901",
+    "payerEmail": "demo@pgbaxi.com",
+    "payerFirstName": "Demo",
+    "payerLastName": "User",
+    "payerPhone": "+5511999990000",
+    "pixKey": "12345678901",
+    "pixType": "cpf",
+    "usdtAddress": "TDemoUserUsdtWithdrawAddress123456",
+    "usdtBound": true,
+    "upgradeBonusClaimed": [
+      0,
+      1
+    ]
+  }
+]

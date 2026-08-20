@@ -1,0 +1,465 @@
+{
+  "note": "星汇平台无 USDT 游戏接口；清单中 USD（美元）线路与 USDT 按 1:1 使用",
+  "source": "iface.zip",
+  "usdRowCount": 76,
+  "uniqueCodes": [
+    "AG",
+    "AW",
+    "BBBY",
+    "BBCP",
+    "BBDZ",
+    "BBQP",
+    "BBTY",
+    "BBZR",
+    "BGBY",
+    "BL",
+    "BNG",
+    "BSQP",
+    "CG",
+    "CMD",
+    "CQ9",
+    "CQ9S",
+    "CR",
+    "DBBY",
+    "DBCP",
+    "DBDJ",
+    "DBDZ",
+    "DBTY",
+    "DG",
+    "DGDZ",
+    "DSTY",
+    "EVO",
+    "FB",
+    "FC",
+    "FCS",
+    "FG",
+    "GD",
+    "GM",
+    "GPS",
+    "GW",
+    "HG",
+    "HW",
+    "IA",
+    "IBC",
+    "IM",
+    "IMTT",
+    "JDB",
+    "JDBS",
+    "JILI",
+    "JILIS",
+    "JOKER",
+    "KA",
+    "KYTY",
+    "MG",
+    "MT",
+    "MW",
+    "PB",
+    "PG",
+    "PGS",
+    "POLY",
+    "PP",
+    "PPS",
+    "PS",
+    "PT",
+    "RSG",
+    "SA",
+    "SBO",
+    "SEXY",
+    "SG",
+    "SJTY",
+    "SS",
+    "SW",
+    "TCG",
+    "TFG",
+    "TP",
+    "V8",
+    "VR",
+    "WALI",
+    "WG",
+    "WGS",
+    "WMLIVE",
+    "WOW"
+  ],
+  "providers": [
+    {
+      "name": "AG视讯",
+      "code": "AG",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "AceWin电子",
+      "code": "AW",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "BBIN捕鱼",
+      "code": "BBBY",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "BBIN彩票",
+      "code": "BBCP",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "BBIN电子",
+      "code": "BBDZ",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "BBIN棋牌",
+      "code": "BBQP",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "BBIN体育",
+      "code": "BBTY",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "BBIN视讯",
+      "code": "BBZR",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "BG捕鱼",
+      "code": "BGBY",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "博乐棋牌",
+      "code": "BL",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "BNG电子",
+      "code": "BNG",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "百胜棋牌",
+      "code": "BSQP",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "CG电子",
+      "code": "CG",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "CMD体育",
+      "code": "CMD",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "CQ9",
+      "code": "CQ9",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "CQ9包杀",
+      "code": "CQ9S",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "皇冠体育",
+      "code": "CR",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "DB捕鱼",
+      "code": "DBBY",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "DB彩票",
+      "code": "DBCP",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "DB电竞",
+      "code": "DBDJ",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "DB电子",
+      "code": "DBDZ",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "DB体育",
+      "code": "DBTY",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "DG视讯",
+      "code": "DG",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "DG电子",
+      "code": "DGDZ",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "DS88体育",
+      "code": "DSTY",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "EVO视讯",
+      "code": "EVO",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "FB体育",
+      "code": "FB",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "发财电子",
+      "code": "FC",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "FC包杀",
+      "code": "FCS",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "FG电子",
+      "code": "FG",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "GD电子",
+      "code": "GD",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "GM电子",
+      "code": "GM",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "GPS电子",
+      "code": "GPS",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "GW世彩",
+      "code": "GW",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "皇冠体育",
+      "code": "HG",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "HW电子",
+      "code": "HW",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "小艾电竞",
+      "code": "IA",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "沙巴体育",
+      "code": "IBC",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "IM体育",
+      "code": "IM",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "IM体育3",
+      "code": "IMTT",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "JDB电子",
+      "code": "JDB",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "JDB包杀",
+      "code": "JDBS",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "吉利电子",
+      "code": "JILI",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "JILI包杀",
+      "code": "JILIS",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "JOKER电子",
+      "code": "JOKER",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "KA电子",
+      "code": "KA",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "开元体育",
+      "code": "KYTY",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "MG电子",
+      "code": "MG",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "美天棋牌",
+      "code": "MT",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "大满贯电子",
+      "code": "MW",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "平博体育",
+      "code": "PB",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "PG电子",
+      "code": "PG",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "PG包杀",
+      "code": "PGS",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "保利体育",
+      "code": "POLY",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "PP电子",
+      "code": "PP",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "PP包杀",
+      "code": "PPS",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "PS电子",
+      "code": "PS",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "PT电子",
+      "code": "PT",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "RSG电子",
+      "code": "RSG",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "沙龙SA真人",
+      "code": "SA",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "SBO体育",
+      "code": "SBO",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "SEXY视讯",
+      "code": "SEXY",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "SG电子",
+      "code": "SG",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "世界体育",
+      "code": "SJTY",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "三晟体育",
+      "code": "SS",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "SW电子",
+      "code": "SW",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "天成彩票",
+      "code": "TCG",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "雷火电竞",
+      "code": "TFG",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "TP电子",
+      "code": "TP",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "V8棋牌",
+      "code": "V8",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "VR彩票",
+      "code": "VR",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "瓦力棋牌",
+      "code": "WALI",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "WG棋牌",
+      "code": "WG",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "WG包杀",
+      "code": "WGS",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "完美视讯",
+      "code": "WMLIVE",
+      "currency": "USD（美元）"
+    },
+    {
+      "name": "WOW电子",
+      "code": "WOW",
+      "currency": "USD（美元）"
+    }
+  ]
+}

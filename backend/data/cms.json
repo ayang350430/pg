@@ -1,0 +1,32 @@
+[
+  {
+    "type": 1,
+    "title": "Telegram",
+    "content": "<p>Join our Telegram channel for 24/7 support: @pgbaxi_support</p>"
+  },
+  {
+    "type": 2,
+    "title": "First Deposit +20%",
+    "content": "<p>First deposit bonus up to 20%. Min deposit R$ 30.</p>"
+  },
+  {
+    "type": 3,
+    "title": "Recharge Cashback +10%",
+    "content": "<p>Get 10% cashback on every recharge above R$ 100.</p>"
+  },
+  {
+    "type": 4,
+    "title": "Invite Program",
+    "content": "<p>Invite friends and earn R$ 10 per valid referral who deposits R$ 15+.</p>"
+  },
+  {
+    "type": 5,
+    "title": "About Us",
+    "content": "<p>PG Baxi — premium Brazilian gaming platform with PIX payments.</p>"
+  },
+  {
+    "type": 6,
+    "title": "Partner Program",
+    "content": "<p>Become a partner and earn up to 40% commission on referred players.</p>"
+  }
+]

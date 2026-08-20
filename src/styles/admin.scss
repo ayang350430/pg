@@ -1,0 +1,324 @@
+/* 后台独立主题 — 金灰运营台，变量仅作用于 .admin-shell */
+
+.admin-shell {
+  --adm-gold: var(--accent-hover);
+  --adm-gold-bright: #f0c14b;
+  --adm-gold-dim: rgba(212, 160, 23, 0.14);
+  --adm-accent: var(--accent-hover);
+  --adm-accent-dim: rgba(212, 160, 23, 0.16);
+  --adm-success: #3ecf8e;
+  --adm-danger: #f07178;
+  --adm-info: #5b8def;
+  --adm-radius: 10px;
+  --adm-radius-lg: 14px;
+  --adm-blur: blur(16px);
+  --adm-code-color: var(--accent);
+  --adm-link-color: var(--accent);
+  --adm-link-hover: #e0b83a;
+
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: 0.01em;
+
+  &.admin-shell--dark {
+    --adm-bg: #0c0e12;
+    --adm-bg-2: #141820;
+    --adm-sidebar: #10131a;
+    --adm-card: #161b24;
+    --adm-card-elevated: #1a2130;
+    --adm-card-border: rgba(255, 255, 255, 0.07);
+    --adm-card-hover: rgba(255, 255, 255, 0.04);
+    --adm-text: #eef1f6;
+    --adm-text-2: #9aa3b5;
+    --adm-text-3: #6b7385;
+    --adm-shadow: 0 10px 36px rgba(0, 0, 0, 0.4);
+    --adm-input-bg: #0e1219;
+    --adm-nav-hover: rgba(255, 255, 255, 0.04);
+    --adm-nav-active-text: #f0c14b;
+    --adm-nav-active-border: rgba(212, 160, 23, 0.35);
+    --adm-body-glow: rgba(212, 160, 23, 0.07);
+    --adm-row-border: rgba(255, 255, 255, 0.05);
+    --adm-table-head-bg: rgba(0, 0, 0, 0.28);
+    --adm-perm-bg: rgba(0, 0, 0, 0.22);
+    --adm-filter-active-text: #f0c14b;
+    --adm-login-card: rgba(22, 27, 36, 0.92);
+    --adm-login-card-border: rgba(255, 255, 255, 0.09);
+    --adm-login-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    --adm-glow-a: rgba(212, 160, 23, 0.16);
+    --adm-glow-b: rgba(91, 141, 239, 0.08);
+    --adm-ghost-hover-bg: rgba(255, 255, 255, 0.05);
+    --adm-ghost-hover-border: rgba(255, 255, 255, 0.14);
+    --adm-header-bg: rgba(12, 14, 18, 0.72);
+  }
+
+  &.admin-shell--light {
+    --adm-bg: #f3f1ec;
+    --adm-bg-2: #ebe7df;
+    --adm-sidebar: #ffffff;
+    --adm-card: #ffffff;
+    --adm-card-elevated: #ffffff;
+    --adm-card-border: rgba(28, 25, 20, 0.08);
+    --adm-card-hover: rgba(212, 160, 23, 0.05);
+    --adm-text: #1c1914;
+    --adm-text-2: #5c564c;
+    --adm-text-3: #8a8378;
+    --adm-shadow: 0 8px 28px rgba(28, 25, 20, 0.07);
+    --adm-input-bg: #f7f5f1;
+    --adm-nav-hover: rgba(212, 160, 23, 0.08);
+    --adm-nav-active-text: #8a6a0a;
+    --adm-nav-active-border: rgba(212, 160, 23, 0.3);
+    --adm-body-glow: rgba(212, 160, 23, 0.08);
+    --adm-row-border: rgba(28, 25, 20, 0.06);
+    --adm-table-head-bg: rgba(28, 25, 20, 0.03);
+    --adm-perm-bg: #f7f5f1;
+    --adm-filter-active-text: #8a6a0a;
+    --adm-login-card: rgba(255, 255, 255, 0.94);
+    --adm-login-card-border: rgba(28, 25, 20, 0.08);
+    --adm-login-shadow: 0 24px 56px rgba(28, 25, 20, 0.1);
+    --adm-glow-a: rgba(212, 160, 23, 0.12);
+    --adm-glow-b: rgba(91, 141, 239, 0.06);
+    --adm-ghost-hover-bg: rgba(212, 160, 23, 0.07);
+    --adm-ghost-hover-border: rgba(212, 160, 23, 0.22);
+    --adm-code-color: #9a7b12;
+    --adm-link-color: #9a7b12;
+    --adm-link-hover: var(--accent);
+    --adm-accent-dim: rgba(212, 160, 23, 0.12);
+    --adm-gold-dim: rgba(212, 160, 23, 0.12);
+    --adm-header-bg: rgba(243, 241, 236, 0.85);
+  }
+
+  .btn {
+    border-radius: 10px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .btn--primary {
+    background: linear-gradient(135deg, #e0b83a 0%, var(--accent-muted) 100%);
+    color: #1a1408;
+    border: none;
+    box-shadow: 0 4px 14px rgba(184, 134, 11, 0.28);
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.06);
+      box-shadow: 0 6px 18px rgba(184, 134, 11, 0.38);
+    }
+  }
+
+  .btn--ghost {
+    border: 1px solid var(--adm-card-border);
+    color: var(--adm-text-2);
+    background: transparent;
+
+    &:hover {
+      border-color: var(--adm-ghost-hover-border);
+      color: var(--adm-text);
+      background: var(--adm-ghost-hover-bg);
+    }
+  }
+
+  .btn--danger {
+    background: rgba(240, 113, 120, 0.12);
+    border: 1px solid rgba(240, 113, 120, 0.35);
+    color: var(--adm-danger);
+
+    &:hover {
+      background: rgba(240, 113, 120, 0.2);
+    }
+  }
+
+  .btn--sm {
+    padding: 7px 12px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='file']),
+  select,
+  textarea {
+    background: var(--adm-input-bg);
+    border: 1px solid var(--adm-card-border);
+    border-radius: 10px;
+    color: var(--adm-text);
+    padding: 10px 14px;
+    font-size: 13px;
+    transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+
+    &::placeholder {
+      color: var(--adm-text-3);
+    }
+
+    &:hover:not(:disabled):not(:focus) {
+      border-color: rgba(212, 160, 23, 0.28);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: rgba(212, 160, 23, 0.55);
+      box-shadow: 0 0 0 3px var(--adm-accent-dim);
+      background: var(--adm-card);
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
+  select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa3b5' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 34px;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 88px;
+    line-height: 1.5;
+  }
+
+  .card,
+  .admin-page__card {
+    background: var(--adm-card) !important;
+    border-color: var(--adm-card-border) !important;
+    color: var(--adm-text) !important;
+    box-shadow: var(--adm-shadow) !important;
+  }
+
+  .text-muted {
+    color: var(--adm-text-3) !important;
+  }
+
+  h1, h2, h3, h4, strong {
+    color: var(--adm-text);
+  }
+
+  /* 统一开关：所有后台页共用 */
+  .admin-page__switch-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--adm-perm-bg);
+    border: 1px solid var(--adm-card-border);
+  }
+
+  .admin-page__switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--adm-text-2);
+    user-select: none;
+
+    input[type='checkbox'] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 42px;
+      height: 24px;
+      margin: 0;
+      padding: 0;
+      border-radius: 999px;
+      background: rgba(107, 115, 133, 0.35);
+      border: 1px solid var(--adm-card-border);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s, border-color 0.2s;
+
+      &::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+        transition: transform 0.2s;
+      }
+
+      &:checked {
+        background: linear-gradient(135deg, #e0b83a, var(--accent-muted));
+        border-color: transparent;
+
+        &::after {
+          transform: translateX(18px);
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid rgba(212, 160, 23, 0.5);
+        outline-offset: 2px;
+      }
+    }
+
+    &:has(input:checked) {
+      color: var(--adm-gold-bright);
+    }
+  }
+
+  .admin-page__hint {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--adm-text-3);
+    background: var(--adm-perm-bg);
+    border: 1px dashed var(--adm-card-border);
+    border-radius: 10px;
+
+    code {
+      font-size: 11px;
+      color: var(--adm-code-color);
+      background: rgba(212, 160, 23, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+  }
+}
+
+.admin-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--adm-card-border);
+  background: var(--adm-card);
+  color: var(--adm-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    border-color: rgba(212, 160, 23, 0.45);
+    color: var(--adm-text);
+    background: var(--adm-nav-hover);
+  }
+}
+
+.admin-theme-toggle--float {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 100;
+  box-shadow: var(--adm-shadow);
+}

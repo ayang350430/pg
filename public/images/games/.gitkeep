@@ -1,0 +1,4 @@
+# 游戏封面图片放这里，文件名 = 游戏 id
+# 例如: mahjong-ways2.jpg, fortune-tiger.jpg
+# 支持 .jpg .png .webp
+# 没有图片时前端会自动显示渐变色占位

@@ -1,0 +1,50 @@
+[
+  {
+    "level": 0,
+    "name": "Bronze",
+    "upgradeBonus": 0,
+    "singleWithdraw": 500,
+    "dayWithdraw": 2000,
+    "dayWithdrawCount": 3,
+    "dailyWithdrawLimit": 2000,
+    "withdrawFee": 2,
+    "totalRecharge": 0,
+    "totalBet": 0
+  },
+  {
+    "level": 1,
+    "name": "Silver",
+    "upgradeBonus": 50,
+    "singleWithdraw": 1000,
+    "dayWithdraw": 5000,
+    "dayWithdrawCount": 5,
+    "dailyWithdrawLimit": 5000,
+    "withdrawFee": 1.5,
+    "totalRecharge": 500,
+    "totalBet": 2000
+  },
+  {
+    "level": 2,
+    "name": "Gold",
+    "upgradeBonus": 200,
+    "singleWithdraw": 3000,
+    "dayWithdraw": 15000,
+    "dayWithdrawCount": 8,
+    "dailyWithdrawLimit": 15000,
+    "withdrawFee": 1,
+    "totalRecharge": 2000,
+    "totalBet": 10000
+  },
+  {
+    "level": 3,
+    "name": "Platinum",
+    "upgradeBonus": 500,
+    "singleWithdraw": 10000,
+    "dayWithdraw": 50000,
+    "dayWithdrawCount": 10,
+    "dailyWithdrawLimit": 50000,
+    "withdrawFee": 0.5,
+    "totalRecharge": 10000,
+    "totalBet": 50000
+  }
+]

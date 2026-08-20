@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "title": "首充100%奖金",
+    "desc": "最高 R$ 500 + 50 免费旋转",
+    "badge": "HOT",
+    "expires": "2026-12-31",
+    "claimed": false
+  },
+  {
+    "id": 2,
+    "title": "每日返水5%",
+    "desc": "每日亏损自动返现",
+    "badge": "NEW",
+    "expires": "2026-12-31",
+    "claimed": false
+  },
+  {
+    "id": 3,
+    "title": "邀请好友",
+    "desc": "每邀请1人奖励 R$ 50",
+    "badge": "",
+    "expires": "2026-12-31",
+    "claimed": false
+  }
+]

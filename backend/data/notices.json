@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "title": "Welcome to PG Baxi",
+    "content": "Enjoy premium slots and PIX instant deposits.",
+    "createdAt": "2026-06-01"
+  },
+  {
+    "id": 2,
+    "title": "Maintenance Notice",
+    "content": "System maintenance every Tuesday 03:00-04:00 BRT.",
+    "createdAt": "2026-06-15"
+  }
+]

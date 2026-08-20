@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "userId": 1,
+    "gameName": "Fortune Tiger",
+    "betAmount": 10,
+    "netAmount": 25,
+    "createdAt": "2026-06-28 15:30"
+  },
+  {
+    "id": 2,
+    "userId": 1,
+    "gameName": "Mahjong Ways",
+    "betAmount": 20,
+    "netAmount": -15,
+    "createdAt": "2026-06-28 14:10"
+  },
+  {
+    "id": 3,
+    "userId": 1,
+    "gameName": "Fortune Rabbit",
+    "betAmount": 5,
+    "netAmount": 0,
+    "createdAt": "2026-06-27 20:00"
+  }
+]

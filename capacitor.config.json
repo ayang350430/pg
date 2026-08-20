@@ -1,0 +1,22 @@
+{
+  "appId": "cc.pginssollweb.app",
+  "appName": "PG Baxi",
+  "webDir": "dist",
+  "server": {
+    "url": "https://pginssollweb.cc",
+    "cleartext": false,
+    "androidScheme": "https",
+    "iosScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "backgroundColor": "#1a0a2e",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#1a0a2e"
+    }
+  }
+}

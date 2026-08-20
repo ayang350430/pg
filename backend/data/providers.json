@@ -1,0 +1,52 @@
+[
+  {
+    "id": "pg",
+    "label": "PG",
+    "color": "#c0392b"
+  },
+  {
+    "id": "jili",
+    "label": "JILI",
+    "color": "#f5c518"
+  },
+  {
+    "id": "pp",
+    "label": "PP",
+    "color": "#e67e22"
+  },
+  {
+    "id": "jdb",
+    "label": "JDB",
+    "color": "#3498db"
+  },
+  {
+    "id": "cq9",
+    "label": "CQ9",
+    "color": "#9b59b6"
+  },
+  {
+    "id": "fc",
+    "label": "FC",
+    "color": "#1abc9c"
+  },
+  {
+    "id": "lgd",
+    "label": "LGD",
+    "color": "#e74c3c"
+  },
+  {
+    "id": "booongo",
+    "label": "Booongo",
+    "color": "#2ecc71"
+  },
+  {
+    "id": "evoplay",
+    "label": "EVOPLAY",
+    "color": "#34495e"
+  },
+  {
+    "id": "habanero",
+    "label": "Habanero",
+    "color": "#d35400"
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "name": "pg-baxi-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "init": "node scripts/init-mysql.mjs",
+    "setup:local-db": "node scripts/setup-local-db.mjs",
+    "init:admin": "node scripts/init-admin.mjs",
+    "init:json": "node scripts/init-data.mjs",
+    "sync:games": "node scripts/sync-games.mjs",
+    "test:session": "node scripts/test-session-balance.mjs",
+    "test:launch-http": "node scripts/test-launch-http.mjs",
+    "diagnose:game": "node scripts/diagnose-game-api.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
+    "express": "^4.21.2",
+    "mysql2": "^3.22.5"
+  }
+}

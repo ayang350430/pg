@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "userId": 2,
+    "referrerId": 1,
+    "tier": 1,
+    "username": "user_a",
+    "phone": "+55 11 90001-0001",
+    "totalRecharge": 150,
+    "totalBet": 320,
+    "createdAt": "2026-06-10"
+  },
+  {
+    "id": 2,
+    "userId": 3,
+    "referrerId": 1,
+    "tier": 1,
+    "username": "user_b",
+    "phone": "+55 11 90002-0002",
+    "totalRecharge": 80,
+    "totalBet": 200,
+    "createdAt": "2026-06-12"
+  },
+  {
+    "id": 3,
+    "userId": 4,
+    "referrerId": 2,
+    "tier": 2,
+    "username": "user_c",
+    "phone": "+55 11 90003-0003",
+    "totalRecharge": 50,
+    "totalBet": 100,
+    "createdAt": "2026-06-15"
+  }
+]
