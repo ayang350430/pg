@@ -83,7 +83,7 @@ function sizePx(height) {
   &__wordmark {
     height: 100%;
     width: auto;
-    max-width: min(260px, 70vw);
+    max-width: min(160px, 58vw);
     object-fit: contain;
     object-position: left center;
     display: block;
