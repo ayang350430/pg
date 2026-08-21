@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { adminApi, TOKEN_KEY } from '@/api/admin'
 
 const MODULE_LABELS = {
+  dashboard: '数据中心',
   banners: '轮播图',
   cashback: '充值返现',
   first_deposit: '首存活动',
@@ -20,6 +21,7 @@ const MODULE_LABELS = {
 
 /** 与 backend/constants/adminModules.mjs 保持一致 */
 const ALL_ADMIN_MODULE_KEYS = [
+  'dashboard',
   'team',
   'banners',
   'cashback',

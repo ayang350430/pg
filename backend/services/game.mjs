@@ -470,16 +470,18 @@ export async function reconcileGameWallet(user, _apiCode, options = {}) {
   }
 
   const code = normalizeApiCode(config.gameApi.defaultApiCode)
-  const legacy = await recoverLegacyBrlBalance(user.username, code)
-  if (legacy > 0) {
-    localGame += legacy
-    notice = `已回收旧 BRL 线路余额 ${legacy} USDT 至游戏钱包`
-    dbPatch = { gameBalance: localGame, balance: 0 }
+  if (recoverStale) {
+    const legacy = await recoverLegacyBrlBalance(user.username, code)
+    if (legacy > 0) {
+      localGame += legacy
+      notice = `已回收旧 BRL 线路余额 ${legacy} USDT 至游戏钱包`
+      dbPatch = { gameBalance: localGame, balance: 0 }
+    }
   }
 
   const { total: inPlay, syncFailed } = await sumUpstreamBalances(user.username, {
     preferredCode: code,
-    all: recoverStale,
+    all: false,
     currency: await resolveUserGameCurrency(user),
   })
 
@@ -587,7 +589,7 @@ async function confirmUpstreamFunds(username, apiCode, expectAmount, options = {
   return { ok: false, upstream: last }
 }
 
-/** 上分未到账 / 无效小数上分：提回残留并退回本地 */
+/** 上分未到账 / 无效小数上分：先提回上游，确认抽空后再退本地，避免双加 */
 async function refundFailedEnterDeposit(user, apiCode, {
   uniqueId,
   toDeposit,
@@ -596,30 +598,57 @@ async function refundFailedEnterDeposit(user, apiCode, {
 }) {
   const code = normalizeApiCode(apiCode)
   const gameCurrency = currency || await resolveUserGameCurrency(user)
-  const { creditGameRecovery } = await import('./wallet.mjs')
+  const { creditGameRecovery, setGameInPlay } = await import('./wallet.mjs')
+  let remaining = null
+  let withdrawnUsdt = 0
   try {
-    await withdrawUpstreamToMerchant(user, code, {
+    const wd = await withdrawUpstreamToMerchant(user, code, {
       skipCredit: true,
-      balanceRetries: 2,
+      balanceRetries: 3,
       balanceDelayMs: 400,
       currency: gameCurrency,
-      amountHint: toDeposit >= 0.01 ? toDeposit : undefined,
     })
+    remaining = wd.upstreamRemaining
+    withdrawnUsdt = money2(wd.withdrawn || 0)
   } catch (err) {
     console.warn('[enter] refund withdraw', err?.message || err)
   }
   const refundUsdt = toDepositUsdt != null
     ? money2(toDepositUsdt)
     : await gameCurrencyToUsdt(toDeposit, gameCurrency)
-  if (user.id && refundUsdt >= 0.01) {
-    const rbId = `${String(uniqueId || 'rb').slice(0, 55)}:rb`
-    await creditGameRecovery(user.id, refundUsdt, {
-      clearInPlay: true,
-      allowDuringInPlay: true,
-      uniqueId: rbId,
-      remark: `进游上分未到账退回 (${toDeposit} ${gameCurrency})`,
-    })
+  const leftover = remaining == null ? null : money2(remaining)
+  const upstreamClear = leftover !== null && Math.floor(leftover) < 1
+
+  if (!user.id || refundUsdt < 0.01) return
+
+  if (!upstreamClear) {
+    if (withdrawnUsdt >= 0.01) {
+      const rbId = `${String(uniqueId || 'rb').slice(0, 55)}:rb`
+      await creditGameRecovery(user.id, withdrawnUsdt, {
+        clearInPlay: false,
+        allowDuringInPlay: true,
+        uniqueId: rbId,
+        remark: `进游上分失败已提回 (${withdrawnUsdt} USDT)`,
+      })
+    }
+    try {
+      const { scheduleUpstreamRecovery } = await import('./recoveryQueue.mjs')
+      scheduleUpstreamRecovery(user.id, code)
+    } catch { /* ignore */ }
+    console.warn('[enter] refund pending upstream', user.username, { leftover, withdrawnUsdt })
+    return
   }
+
+  const rbId = `${String(uniqueId || 'rb').slice(0, 55)}:rb`
+  await creditGameRecovery(user.id, refundUsdt, {
+    clearInPlay: true,
+    allowDuringInPlay: true,
+    uniqueId: rbId,
+    remark: `进游上分未到账退回 (${toDeposit} ${gameCurrency})`,
+  })
+  try {
+    await setGameInPlay(user.id, 0)
+  } catch { /* ignore */ }
 }
 
 /** 从上游提款（outbox）；可选 skipCredit 不写本地余额（本局已先按读数结算时） */
@@ -1331,12 +1360,11 @@ export async function enterGameSession(user, apiCode, options = {}) {
 
   if (deposited < 0.01) {
     if (localDebited) {
-      const rbId = `${String(activeUniqueId).slice(0, 55)}:rb`
-      await creditGameRecovery(user.id, usdtDebited, {
-        clearInPlay: true,
-        allowDuringInPlay: true,
-        uniqueId: rbId,
-        remark: `进游上分失败退回 (${toDeposit} ${gameCurrency})`,
+      await refundFailedEnterDeposit(user, code, {
+        uniqueId: activeUniqueId,
+        toDeposit,
+        toDepositUsdt: usdtDebited,
+        currency: gameCurrency,
       })
     }
     return {
@@ -1473,8 +1501,8 @@ async function settleSessionByUpstreamRead(user, apiCode, sessionBaseline, optio
   const curMeta = currencyMeta(gameCurrency)
 
   const upstreamRaw = await readUpstreamBalance(user.username, code, {
-    retries: 4,
-    delayMs: 700,
+    retries: 3,
+    delayMs: 350,
     currency: gameCurrency,
   })
   if (upstreamRaw === null) {
@@ -1623,7 +1651,11 @@ export async function exitGameSession(user, apiCode, options = {}) {
         : '上游提回未完成，已后台重试'
     }
   } else {
-    const rec = await recoverProviderToGameWallet(working, code, { currency: gameCurrency })
+    const rec = await recoverProviderToGameWallet(working, code, {
+      currency: gameCurrency,
+      balanceRetries: quick ? 2 : 4,
+      balanceDelayMs: quick ? 350 : 700,
+    })
     working = {
       ...working,
       balance: money2(rec.balance),

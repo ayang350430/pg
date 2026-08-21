@@ -13,9 +13,11 @@ export const ADMIN_MODULES = {
   SUPPORT_CHAT: 'support_chat',
   PERMISSIONS: 'permissions',
   TEAM: 'team',
+  DASHBOARD: 'dashboard',
 }
 
 export const ADMIN_MODULE_LIST = [
+  { key: ADMIN_MODULES.DASHBOARD, label: '数据中心' },
   { key: ADMIN_MODULES.TEAM, label: '代理中心' },
   { key: ADMIN_MODULES.BANNERS, label: '轮播图' },
   { key: ADMIN_MODULES.CASHBACK, label: '充值返现' },

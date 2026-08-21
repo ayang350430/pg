@@ -106,6 +106,21 @@ function applyExitResult(res) {
   }, { notice })
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+async function catchUpBalanceAfterExit(pending) {
+  const waits = pending ? [600, 1600, 3200] : [400]
+  for (const wait of waits) {
+    await sleep(wait)
+    if (wallet.inGameSession) return
+    try {
+      await wallet.fetchBalance(false, { recoverPg: false, spin: false })
+    } catch { /* ignore */ }
+  }
+}
+
 async function exitSession(options = {}) {
   if (!gameIdRef.value && !apiCodeRef.value) return true
   if (!exitUniqueId.value) exitUniqueId.value = makeSessionId('ex')
@@ -113,19 +128,16 @@ async function exitSession(options = {}) {
   try {
     const res = await api.exitGame(gameIdRef.value, apiCodeRef.value, {
       ...options,
+      quick: true,
       uniqueId: options.uniqueId || exitUniqueId.value,
     })
     applyExitResult(res)
-    if (res?.data?.pendingRecovery) {
-      await wallet.fetchBalance(true, { recoverPg: true, spin: false })
-    }
+    catchUpBalanceAfterExit(Boolean(res?.data?.pendingRecovery)).catch(() => {})
     return true
   } catch (e) {
     console.warn('[exitGame]', e?.message || e)
     wallet.balanceNotice = '退出结算可能未完成，余额将在后台继续同步'
-    try {
-      await wallet.fetchBalance(true, { recoverPg: true, spin: false })
-    } catch { /* ignore */ }
+    catchUpBalanceAfterExit(true).catch(() => {})
     return false
   } finally {
     wallet.stopBalanceRefresh()
@@ -159,12 +171,13 @@ function confirmExit() {
   const needsRecovery = Boolean(gameUrl.value && !errorMsg.value)
   wallet.setInGameSession(false)
   stopProgress()
+  if (needsRecovery) {
+    recoverSessionInBackground()
+  }
   clearFrame()
   router.replace({ name: 'Home' })
 
-  if (needsRecovery) {
-    recoverSessionInBackground()
-  } else {
+  if (!needsRecovery) {
     wallet.fetchBalance(false).catch(() => {})
   }
 }

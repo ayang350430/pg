@@ -10,6 +10,7 @@ import { showRegisterSuccess } from '@/composables/useRegisterSuccess'
 import { authNotice } from '@/composables/useAuthNotice'
 import { isBannedMessage, normalizeBannedMessage } from '@/utils/sessionGuard'
 import { loginBrandAssets } from '@/data/loginAssets'
+import BrandLogo from '@/components/BrandLogo.vue'
 import AuthLoginButton from '@/components/AuthLoginButton.vue'
 import SliderCaptcha from '@/components/SliderCaptcha.vue'
 
@@ -144,7 +145,7 @@ async function submitRegister() {
       <div class="auth-panel" role="dialog" aria-modal="true">
         <div class="auth-panel__brands">
           <div class="auth-panel__brand">
-            <img :src="loginBrandAssets.primaryLogo" :alt="t('brand')" />
+            <BrandLogo variant="wordmark" :height="40" />
           </div>
           <div v-if="loginBrandAssets.partnerLogo" class="auth-panel__brand-divider" />
           <div v-if="loginBrandAssets.partnerLogo" class="auth-panel__brand">

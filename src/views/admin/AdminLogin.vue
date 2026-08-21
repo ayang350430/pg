@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAdminStore } from '@/stores/admin'
 import { useAdminTheme } from '@/composables/useAdminTheme'
@@ -13,6 +13,9 @@ const password = ref('')
 const error = ref('')
 const loading = ref(false)
 
+onMounted(() => document.documentElement.classList.add('pg-admin'))
+onUnmounted(() => document.documentElement.classList.remove('pg-admin'))
+
 async function submit() {
   loading.value = true
   error.value = ''
@@ -20,6 +23,7 @@ async function submit() {
     await admin.login(username.value, password.value)
     const first = admin.modules[0]
     const pathMap = {
+      dashboard: '/admin/dashboard',
       banners: '/admin/banners',
       cashback: '/admin/cashback',
       first_deposit: '/admin/first-deposit',

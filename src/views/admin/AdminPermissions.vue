@@ -16,6 +16,7 @@ const passwordForm = ref({ password: '', confirm: '' })
 const msg = ref('')
 
 const moduleLabels = {
+  dashboard: '数据中心',
   banners: '轮播图',
   cashback: '充值返现',
   first_deposit: '首存活动',

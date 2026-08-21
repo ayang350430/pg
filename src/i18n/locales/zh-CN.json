@@ -1,5 +1,5 @@
 {
-  "brand": "PG Baxi",
+  "brand": "Panda Herói",
   "nav": {
     "jogo": "游戏",
     "invite": "邀请",
@@ -66,7 +66,7 @@
     "catHall": "大厅",
     "copyright": "版权所有",
     "appBanner": {
-      "title": "PG Baxi",
+      "title": "Panda Herói",
       "subtitle": "体验更流畅，娱乐更安全",
       "download": "下载APP",
       "hintTitle": "安装提示",
@@ -115,6 +115,9 @@
     "hotGames": "热门游戏",
     "classicSubtitle": "千万奖池 一触即发",
     "rebateBadge": "高达 1.20% 无限返水",
+    "promoBannerKicker": "PG电子",
+    "promoBannerTitle": "月工资",
+    "promoBannerCta": "免费彩金等你来领",
     "promo": {
       "pg": "经典老虎机 人气爆款",
       "cq9": "创意玩法 趣味十足",
@@ -304,7 +307,7 @@
     "tier2Rate": "团队统计",
     "tier3Rate": "团队统计",
     "commissionRange": "35%-70%",
-    "heroTitle": "PG BAXI 代理佣金计划",
+    "heroTitle": "Panda Herói 代理佣金计划",
     "heroSub": "邀请下级、共享收益，按净盈利与有效会员数阶梯结算",
     "tableTitle": "代理佣金计划活动",
     "tableProfit": "净利润",
@@ -385,6 +388,8 @@
     "onlineDesc": "站内即时对话（需登录）",
     "onlineTitle": "在线客服",
     "onlineStatus": "客服在线，请描述您的问题",
+    "welcome": "已接入在线客服，请描述您的问题，客服会尽快回复。",
+    "closedByAgent": "客服已结束本次会话。如需继续请重新发起在线咨询。",
     "sessionClosed": "本会话已结束，请重新打开客服",
     "loading": "正在接入客服…",
     "empty": "暂无消息，直接发送即可",
@@ -511,7 +516,7 @@
   "language": {
     "title": "选择语言",
     "zh": "中文",
-    "pt": "葡萄牙语",
+    "pt": "巴西葡萄牙语",
     "en": "英语",
     "changed": "语言已切换"
   }

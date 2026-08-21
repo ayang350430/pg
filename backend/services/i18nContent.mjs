@@ -9,7 +9,7 @@ export function emptyI18nMap() {
 export function parseI18nJson(raw, legacy = '') {
   let map = emptyI18nMap()
   if (raw == null || raw === '') {
-    if (legacy) map['pt-BR'] = String(legacy)
+    if (legacy) map['zh-CN'] = String(legacy)
     return map
   }
   if (typeof raw === 'object') {
@@ -24,18 +24,18 @@ export function parseI18nJson(raw, legacy = '') {
           if (parsed[code] != null) map[code] = String(parsed[code])
         }
       } else if (raw.trim()) {
-        map['pt-BR'] = raw
+        map['zh-CN'] = raw
       }
     } catch {
-      map['pt-BR'] = raw
+      map['zh-CN'] = raw
     }
   }
   const hasAny = LOCALE_CODES.some((code) => String(map[code] || '').trim())
-  if (!hasAny && legacy) map['pt-BR'] = String(legacy)
+  if (!hasAny && legacy) map['zh-CN'] = String(legacy)
   return map
 }
 
-// 规范化I18n输入
+// 规范化I18n输入。未分语言的旧数据挂到中文，避免巴西葡语误用中文图/文案
 export function normalizeI18nInput(raw, legacy = '') {
   const map = emptyI18nMap()
   if (raw && typeof raw === 'object') {
@@ -44,7 +44,7 @@ export function normalizeI18nInput(raw, legacy = '') {
     }
   }
   const hasAny = LOCALE_CODES.some((code) => map[code].trim())
-  if (!hasAny && legacy) map['pt-BR'] = String(legacy)
+  if (!hasAny && legacy) map['zh-CN'] = String(legacy)
   return map
 }
 

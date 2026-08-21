@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import api from '@/api'
 import { useSupportUi, closeSupportChat } from '@/composables/useSupport'
 import { resolvePayQrSrc, hasPayQr } from '@/utils/payQr'
+import { displaySupportMessage } from '@/utils/supportMessage'
 
 const { t } = useI18n()
 const { chatOpen, pendingDeposit } = useSupportUi()
@@ -317,7 +318,7 @@ onUnmounted(() => {
               :class="m.senderType === 'user' ? 'support-chat__row--me' : 'support-chat__row--agent'"
             >
               <div class="support-chat__bubble">
-                <p>{{ m.content }}</p>
+                <p>{{ displaySupportMessage(m.content, t) }}</p>
                 <time>{{ fmtTime(m.createdAt) }}</time>
               </div>
             </div>

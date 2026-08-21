@@ -12,7 +12,7 @@ import { bannerImageUrl } from '@/utils/media'
 import HomeUserPanel from '@/components/HomeUserPanel.vue'
 import PgProviderEntryCard from '@/components/PgProviderEntryCard.vue'
 import BrandLogo from '@/components/BrandLogo.vue'
-import { homeBanners as fallbackBanners, PG_ONLY_PROVIDER_ID, providerBannerImages } from '@/data/homeData'
+import { PG_ONLY_PROVIDER_ID, providerBannerImages } from '@/data/homeData'
 
 const router = useRouter()
 const route = useRoute()
@@ -42,25 +42,17 @@ const displayBanners = computed(() =>
       title: bannerFieldStrict(banner, 'title', locale.value),
       subtitle: bannerFieldStrict(banner, 'subtitle', locale.value),
       image: bannerFieldStrict(banner, 'image', locale.value),
+      href: bannerHref(banner),
     }))
     .filter((b) => b.image),
 )
-/** bannerId -> 0 直链失败，1 代理失败 */
-const bannerRetryStage = ref(new Map())
 
 async function loadBanners() {
   try {
     const res = await api.getBanners()
-    const fallbackById = new Map(fallbackBanners.map((b) => [b.id, b.image]))
-    const list = (res.data || []).map((b) => ({
-      ...b,
-      image: String(b.image || '').trim() || fallbackById.get(b.id) || '',
-    }))
-    banners.value = list.length ? list : fallbackBanners.filter((b) => b.image)
-    bannerRetryStage.value = new Map()
+    banners.value = Array.isArray(res.data) ? res.data : []
   } catch {
-    banners.value = fallbackBanners.filter((b) => b.image)
-    bannerRetryStage.value = new Map()
+    banners.value = []
   }
 }
 
@@ -92,7 +84,16 @@ async function loadAnnouncement() {
 
 async function refreshBalance() {
   if (!auth.isLoggedIn || wallet.balanceRefreshing) return
-  await wallet.fetchBalance(true, { recoverPg: true })
+  await wallet.fetchBalance(true, { recoverPg: false, spin: true })
+}
+
+function bannerHref(banner) {
+  const type = String(banner?.type || '').trim()
+  return type.startsWith('/') ? type : ''
+}
+
+function onBannerClick(banner) {
+  if (banner?.href) router.push(banner.href)
 }
 
 function goPgLobby() {
@@ -102,18 +103,8 @@ function goPgLobby() {
 }
 
 function onBannerError(banner, event) {
-  const raw = String(banner.image || '').trim()
   const img = event?.target
-  if (!img || !raw) return
-
-  const stage = bannerRetryStage.value.get(banner.id) ?? 0
-  if (stage === 0) {
-    const fb = fallbackBanners.find((b) => b.id === banner.id)
-    if (fb?.image) {
-      bannerRetryStage.value = new Map(bannerRetryStage.value).set(banner.id, 1)
-      img.src = bannerImageUrl(fb.image)
-    }
-  }
+  if (img) img.style.visibility = 'hidden'
 }
 
 watch(
@@ -130,7 +121,7 @@ onMounted(async () => {
     loadBanners(),
     loadAnnouncement(),
   ]
-  if (auth.isLoggedIn) tasks.push(wallet.fetchBalance())
+  if (auth.isLoggedIn && !wallet.balanceRefreshing) tasks.push(wallet.fetchBalance())
   await Promise.all(tasks)
 })
 
@@ -170,7 +161,7 @@ onUnmounted(() => {
         </button>
 
         <div class="super-home__logo-wrap">
-          <BrandLogo variant="wordmark" :height="28" />
+          <BrandLogo variant="wordmark" :height="32" />
         </div>
       </div>
 
@@ -189,7 +180,11 @@ onUnmounted(() => {
         v-for="(banner, i) in displayBanners"
         :key="banner.id"
         class="super-home__banner"
-        :class="{ 'super-home__banner--active': i === bannerIndex }"
+        :class="{
+          'super-home__banner--active': i === bannerIndex,
+          'super-home__banner--click': !!banner.href,
+        }"
+        @click="onBannerClick(banner)"
       >
         <img
           :src="bannerImageUrl(banner.image)"
@@ -251,7 +246,7 @@ onUnmounted(() => {
     </section>
 
     <footer class="super-home__footer">
-      <p class="super-home__footer-copy">© 2024 PG BAXI. {{ t('home.copyright') }}</p>
+      <p class="super-home__footer-copy">© 2024 {{ t('brand') }}. {{ t('home.copyright') }}</p>
     </footer>
   </div>
 </template>
@@ -996,8 +991,10 @@ onUnmounted(() => {
     inset: 0;
     opacity: 0;
     transition: opacity 0.5s;
+    cursor: default;
 
     &--active { opacity: 1; }
+    &--click { cursor: pointer; }
   }
 
   &__banner-img {

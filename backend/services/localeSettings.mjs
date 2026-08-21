@@ -2,7 +2,7 @@ import { queryOne, execute } from '../db.mjs'
 
 // 语言目录
 export const LOCALE_CATALOG = [
-  { code: 'pt-BR', label: 'Português' },
+  { code: 'pt-BR', label: 'Português (Brasil)' },
   { code: 'zh-CN', label: '简体中文' },
   { code: 'en-US', label: 'English' },
 ]

@@ -64,7 +64,8 @@ import {
 } from '../../services/homeAnnouncement.mjs'
 import { ADMIN_MODULE_LIST } from '../../constants/adminModules.mjs'
 import { saveBannerUpload, saveActivityUpload, savePaymentQrUpload } from '../../services/uploads.mjs'
-import { getAdminTeam, searchTeamRoots } from '../../services/admin/teamAdmin.mjs'
+import { getAdminTeam, searchTeamRoots, listAdminTeamDeposits } from '../../services/admin/teamAdmin.mjs'
+import { getAdminDashboard } from '../../services/admin/dashboardAdmin.mjs'
 import {
   getPartnershipSettings,
   savePartnershipSettings,
@@ -232,11 +233,13 @@ router.use('/activities', activitiesRouter)
 const depositsRouter = Router()
 depositsRouter.use(adminAuth, requireModule(ADMIN_MODULES.DEPOSITS))
 depositsRouter.get('/', wrap(async (req, res) => {
-  const { status, userId, username, page, pageSize, limit, offset } = req.query || {}
+  const { status, userId, username, from, to, page, pageSize, limit, offset } = req.query || {}
   const data = await depositAdmin.listForAdmin({
     status: status || undefined,
     userId: userId || undefined,
     username: username || undefined,
+    from: from || undefined,
+    to: to || undefined,
     page: page ? Number(page) : undefined,
     pageSize: pageSize ? Number(pageSize) : undefined,
     limit: limit ? Number(limit) : undefined,
@@ -489,6 +492,14 @@ supportChatRouter.get('/sessions/:id/snapshot', wrap(async (req, res) => {
 }))
 router.use('/support-chat', supportChatRouter)
 
+// --- dashboard (数据中心) ---
+const dashboardRouter = Router()
+dashboardRouter.use(adminAuth, requireModule(ADMIN_MODULES.DASHBOARD))
+dashboardRouter.get('/', wrap(async (req, res) => {
+  res.json(ok(await getAdminDashboard(req.query || {})))
+}))
+router.use('/dashboard', dashboardRouter)
+
 // --- team (代理下级) ---
 const teamRouter = Router()
 teamRouter.use(adminAuth, requireModule(ADMIN_MODULES.TEAM))
@@ -497,9 +508,17 @@ teamRouter.get('/', wrap(async (req, res) => {
   if (!result.ok) return res.json(fail(result.message))
   res.json(ok(result.data))
 }))
+teamRouter.get('/deposits', wrap(async (req, res) => {
+  const result = await listAdminTeamDeposits(req.admin, req.query || {})
+  if (!result.ok) return res.json(fail(result.message))
+  res.json(ok(result.data))
+}))
 teamRouter.get('/search', wrap(async (req, res) => {
   if (req.admin.role !== 'admin') return res.status(403).json(fail('仅管理员可搜索', 403))
-  res.json(ok(await searchTeamRoots(req.query.q)))
+  res.json(ok(await searchTeamRoots(req.query.q, {
+    page: req.query.page,
+    pageSize: req.query.pageSize,
+  })))
 }))
 teamRouter.get('/settings', wrap(async (_req, res) => {
   res.json(ok(await getPartnershipSettings()))

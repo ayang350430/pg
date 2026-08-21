@@ -27,9 +27,9 @@ export default defineConfig(({ mode }) => {
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
       manifest: {
-        name: 'PG Baxi',
-        short_name: 'PG Baxi',
-        description: 'PG Baxi - 精品电子游戏平台，注册即享奖励',
+        name: 'Panda Herói',
+        short_name: 'Panda Herói',
+        description: 'Panda Herói - 精品电子游戏平台，注册即享奖励',
         theme_color: '#1a0a2e',
         background_color: '#1a0a2e',
         display: 'standalone',

@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { ElPagination } from 'element-plus'
 import { adminApi } from '@/api/admin'
 import { formatAdminTime } from '@/utils/datetime'
 
@@ -54,10 +55,7 @@ function onSearch() {
   load()
 }
 
-function goPage(next) {
-  const p = Math.min(totalPages.value, Math.max(1, Number(next) || 1))
-  if (p === page.value) return
-  page.value = p
+function onCurrentChange() {
   load()
 }
 
@@ -65,14 +63,6 @@ function onPageSizeChange() {
   page.value = 1
   load()
 }
-
-const pageNumbers = computed(() => {
-  const totalP = totalPages.value
-  const cur = page.value
-  if (totalP <= 7) return Array.from({ length: totalP }, (_, i) => i + 1)
-  const set = new Set([1, totalP, cur - 1, cur, cur + 1])
-  return [...set].filter((n) => n >= 1 && n <= totalP).sort((a, b) => a - b)
-})
 
 async function openUserHistory(userId) {
   const res = await adminApi.withdrawals.userHistory(userId)
@@ -208,37 +198,16 @@ onMounted(load)
         </span>
       </div>
       <div class="admin-page__pager">
-        <div class="admin-page__pager-meta">
-          共 {{ total }} 条 · 第 {{ page }} / {{ totalPages }} 页
-        </div>
-        <div class="admin-page__pager-size">
-          <span>每页</span>
-          <select v-model.number="pageSize" @change="onPageSizeChange">
-            <option :value="10">10</option>
-            <option :value="20">20</option>
-            <option :value="50">50</option>
-            <option :value="100">100</option>
-          </select>
-        </div>
-        <div class="admin-page__pager-nav">
-          <button type="button" class="btn btn--ghost btn--sm" :disabled="page <= 1 || loading" @click="goPage(1)">首页</button>
-          <button type="button" class="btn btn--ghost btn--sm" :disabled="page <= 1 || loading" @click="goPage(page - 1)">上一页</button>
-          <template v-for="(n, idx) in pageNumbers" :key="n">
-            <span
-              v-if="idx > 0 && n - pageNumbers[idx - 1] > 1"
-              class="admin-page__pager-ellipsis"
-            >…</span>
-            <button
-              type="button"
-              class="btn btn--sm"
-              :class="n === page ? 'btn--primary' : 'btn--ghost'"
-              :disabled="loading"
-              @click="goPage(n)"
-            >{{ n }}</button>
-          </template>
-          <button type="button" class="btn btn--ghost btn--sm" :disabled="page >= totalPages || loading" @click="goPage(page + 1)">下一页</button>
-          <button type="button" class="btn btn--ghost btn--sm" :disabled="page >= totalPages || loading" @click="goPage(totalPages)">末页</button>
-        </div>
+        <ElPagination
+          background
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          v-model:current-page="page"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          @current-change="onCurrentChange"
+          @size-change="onPageSizeChange"
+        />
       </div>
     </div>
 

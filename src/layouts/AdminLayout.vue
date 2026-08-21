@@ -1,20 +1,40 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter, RouterView } from 'vue-router'
+import { ElConfigProvider } from 'element-plus'
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import { useAdminStore } from '@/stores/admin'
 import { useAdminTheme } from '@/composables/useAdminTheme'
 import AdminThemeToggle from '@/components/AdminThemeToggle.vue'
+import 'element-plus/dist/index.css'
+import 'element-plus/theme-chalk/dark/css-vars.css'
+import '@/styles/admin-element.scss'
 
 const route = useRoute()
 const router = useRouter()
 const admin = useAdminStore()
-const { shellClass } = useAdminTheme()
+const { isDark, shellClass } = useAdminTheme()
+const elementLocale = zhCn
+
+function syncElementDark() {
+  document.documentElement.classList.toggle('dark', isDark.value)
+  document.documentElement.classList.add('pg-admin')
+}
+
+watch(isDark, syncElementDark, { immediate: true })
 
 onMounted(() => {
+  syncElementDark()
   admin.refreshModules()
 })
 
+onUnmounted(() => {
+  document.documentElement.classList.remove('dark')
+  document.documentElement.classList.remove('pg-admin')
+})
+
 const moduleRoutes = {
+  dashboard: { path: '/admin/dashboard', label: '数据中心', icon: 'chart' },
   banners: { path: '/admin/banners', label: '轮播图', icon: 'banner' },
   cashback: { path: '/admin/cashback', label: '充值返现', icon: 'cashback' },
   first_deposit: { path: '/admin/first-deposit', label: '首存活动', icon: 'gift' },
@@ -33,7 +53,7 @@ const moduleRoutes = {
 }
 
 const navItems = computed(() => {
-  const order = ['team', 'banners', 'home_announcement', 'cashback', 'first_deposit', 'vip', 'activities', 'deposits', 'withdrawals', 'locales', 'display_currency', 'users', 'payment', 'support_chat', 'support', 'permissions']
+  const order = ['dashboard', 'team', 'banners', 'home_announcement', 'cashback', 'first_deposit', 'vip', 'activities', 'deposits', 'withdrawals', 'locales', 'display_currency', 'users', 'payment', 'support_chat', 'support', 'permissions']
   const items = admin.modules
     .map((m) => ({
       key: m.key,
@@ -86,6 +106,7 @@ async function onLogout() {
 </script>
 
 <template>
+  <ElConfigProvider :locale="elementLocale">
   <div class="admin-layout admin-shell" :class="shellClass">
     <aside class="admin-layout__sidebar">
       <div class="admin-layout__brand">
@@ -113,7 +134,10 @@ async function onLogout() {
           :class="{ active: route.path === item.path }"
         >
           <svg class="admin-layout__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <template v-if="item.icon === 'banner'">
+            <template v-if="item.icon === 'chart'">
+              <path d="M4 19V5M4 19h16" /><path d="M8 16v-5M12 16V8M16 16v-8M20 16v-3" />
+            </template>
+            <template v-else-if="item.icon === 'banner'">
               <rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10.5" r="1.5" /><path d="M21 15l-5-5L5 19" />
             </template>
             <template v-else-if="item.icon === 'cashback'">
@@ -181,6 +205,7 @@ async function onLogout() {
       </main>
     </div>
   </div>
+  </ElConfigProvider>
 </template>
 
 <style lang="scss">
@@ -296,14 +321,6 @@ async function onLogout() {
     gap: 3px;
     overflow-y: auto;
     padding-right: 2px;
-
-    &::-webkit-scrollbar {
-      width: 4px;
-    }
-    &::-webkit-scrollbar-thumb {
-      background: var(--adm-card-border);
-      border-radius: 4px;
-    }
   }
 
   &__nav-item {

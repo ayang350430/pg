@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { brandAssets } from '@/data/brandAssets'
 
-const props = defineProps({
+defineProps({
   variant: {
     type: String,
     default: 'wordmark',
@@ -11,83 +11,57 @@ const props = defineProps({
   },
   height: {
     type: [Number, String],
-    default: 26,
+    default: 28,
   },
 })
 
 const { t } = useI18n()
-const wordmarkFailed = ref(false)
-const iconFailed = ref(false)
+const imgFailed = ref(false)
 
-const sizeStyle = {
-  height: typeof props.height === 'number' ? `${props.height}px` : props.height,
+function sizePx(height) {
+  return typeof height === 'number' ? `${height}px` : height
 }
 </script>
 
 <template>
-  <span class="brand-logo" :class="`brand-logo--${variant}`" role="img" :aria-label="t('brand')">
-    <template v-if="variant === 'wordmark'">
-      <img
-        v-if="!wordmarkFailed"
-        :src="brandAssets.headerWordmark"
-        :alt="t('brand')"
-        class="brand-logo__img brand-logo__img--wordmark"
-        :style="sizeStyle"
-        decoding="async"
-        @error="wordmarkFailed = true"
-      />
-      <svg
-        v-else
-        class="brand-logo__svg"
-        :style="sizeStyle"
-        viewBox="0 0 132 28"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="brandMarkBg" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#9b7fe8" />
-            <stop offset="1" stop-color="#6b8ef0" />
-          </linearGradient>
-          <linearGradient id="brandBaxiText" x1="68" y1="6" x2="132" y2="22" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#8f75e8" />
-            <stop offset="1" stop-color="#6b8ef0" />
-          </linearGradient>
-        </defs>
-        <rect x="0" y="0" width="28" height="28" rx="7" fill="url(#brandMarkBg)" />
-        <text x="36" y="20" fill="#1a1528" font-size="17" font-weight="800" font-family="Inter, system-ui, sans-serif">PG</text>
-        <text x="68" y="20" fill="url(#brandBaxiText)" font-size="17" font-weight="800" font-family="Inter, system-ui, sans-serif">BAXI</text>
-      </svg>
-    </template>
-
+  <span
+    class="brand-logo"
+    :class="`brand-logo--${variant}`"
+    role="img"
+    :aria-label="t('brand')"
+    :style="{ '--logo-h': sizePx(height) }"
+  >
+    <img
+      v-if="variant === 'wordmark' && !imgFailed"
+      :src="brandAssets.wordmark"
+      alt=""
+      class="brand-logo__wordmark"
+      decoding="async"
+      @error="imgFailed = true"
+    />
     <template v-else>
       <img
-        v-if="!iconFailed"
+        v-if="!imgFailed"
         :src="brandAssets.icon"
         alt=""
-        class="brand-logo__img brand-logo__img--icon"
-        :style="{ ...sizeStyle, width: sizeStyle.height }"
+        class="brand-logo__mark"
         decoding="async"
-        @error="iconFailed = true"
+        @error="imgFailed = true"
       />
       <svg
         v-else
-        class="brand-logo__svg brand-logo__svg--icon"
-        :style="{ ...sizeStyle, width: sizeStyle.height }"
-        viewBox="0 0 28 28"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
+        class="brand-logo__mark brand-logo__mark--fallback"
+        viewBox="0 0 64 64"
         aria-hidden="true"
       >
-        <defs>
-          <linearGradient id="brandIconBgFallback" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#9b7fe8" />
-            <stop offset="1" stop-color="#6b8ef0" />
-          </linearGradient>
-        </defs>
-        <rect width="28" height="28" rx="7" fill="url(#brandIconBgFallback)" />
-        <text x="14" y="19" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Inter, sans-serif">PG</text>
+        <rect width="64" height="64" rx="16" fill="#7b61c7" />
+        <circle cx="22" cy="20" r="9" fill="#1a1528" />
+        <circle cx="42" cy="20" r="9" fill="#1a1528" />
+        <ellipse cx="32" cy="36" rx="16" ry="15" fill="#f4f1ea" />
+        <ellipse cx="32" cy="38" rx="9" ry="8" fill="#1a1528" />
+        <circle cx="26" cy="32" r="3" fill="#1a1528" />
+        <circle cx="38" cy="32" r="3" fill="#1a1528" />
+        <ellipse cx="32" cy="40" rx="3.2" ry="2.2" fill="#c45c7a" />
       </svg>
     </template>
   </span>
@@ -99,29 +73,26 @@ const sizeStyle = {
   align-items: center;
   max-width: 100%;
   min-width: 0;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  height: var(--logo-h, 28px);
 
-  &__svg {
+  &__wordmark {
+    height: 100%;
     width: auto;
+    max-width: min(200px, 58vw);
+    object-fit: contain;
+    object-position: left center;
     display: block;
-
-    &--icon {
-      border-radius: 8px;
-    }
   }
 
-  &__img {
+  &__mark {
+    height: 100%;
+    width: var(--logo-h, 28px);
+    object-fit: cover;
+    border-radius: 28%;
+    flex-shrink: 0;
     display: block;
-    object-fit: contain;
-
-    &--wordmark {
-      width: auto;
-      max-width: min(168px, 46vw);
-    }
-
-    &--icon {
-      border-radius: 8px;
-    }
+    box-shadow: 0 1px 4px rgba(91, 69, 168, 0.22);
   }
 }
 </style>

@@ -162,9 +162,13 @@ export const adminApi = {
     updatePermissions: (id, permissions) => req('PUT', `/permissions/staff/${id}/permissions`, { permissions }),
     removeStaff: (id) => req('DELETE', `/permissions/staff/${id}`),
   },
+  dashboard: {
+    get: (params) => req('GET', '/dashboard', null, { params }),
+  },
   team: {
     get: (params) => req('GET', '/team', null, { params }),
-    search: (q) => req('GET', '/team/search', null, { params: { q } }),
+    search: (q, params = {}) => req('GET', '/team/search', null, { params: { q, ...params } }),
+    deposits: (params) => req('GET', '/team/deposits', null, { params }),
     settings: {
       get: () => req('GET', '/team/settings'),
       save: (body) => req('PUT', '/team/settings', body),

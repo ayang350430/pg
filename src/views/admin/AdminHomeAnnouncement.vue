@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { adminApi } from '@/api/admin'
 import { emptyI18nMap, normalizeI18nForm } from '@/composables/useActivityI18n'
+import { resolveAdminLanguages } from '@/admin/localeCatalog'
 
 const form = ref({
   enabled: true,
@@ -24,7 +25,7 @@ watch(activeLocale, () => {
 
 async function loadLocales() {
   const res = await adminApi.locales.get()
-  languages.value = res.data.languages || []
+  languages.value = resolveAdminLanguages(res.data)
   defaultLocale.value = res.data.defaultLocale || 'pt-BR'
   const enabled = enabledLanguages.value
   if (enabled.length && !enabled.some((l) => l.code === activeLocale.value)) {

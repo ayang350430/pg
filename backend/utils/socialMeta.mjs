@@ -11,8 +11,8 @@ export function buildSocialMetaTags({
 
   const isRegister = safePath.startsWith('/register') || Boolean(inviteCode)
   const title = isRegister
-    ? 'PG Baxi - 邀请注册 · 新人专享奖励'
-    : 'PG Baxi - 精品电子游戏平台'
+    ? 'Panda Herói - 邀请注册 · 新人专享奖励'
+    : 'Panda Herói - 精品电子游戏平台'
   const description = inviteCode
     ? `邀请码 ${inviteCode} · 注册充值即享奖励，PG/JILI 热门电子，USDT 快捷充提。`
     : '注册即享奖励，邀请好友共享收益。PG/JILI 热门电子，USDT 充提，随时随地畅玩。'
@@ -20,7 +20,7 @@ export function buildSocialMetaTags({
   return `
     <meta name="description" content="${description}" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="PG Baxi" />
+    <meta property="og:site_name" content="Panda Herói" />
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="${description}" />
     <meta property="og:url" content="${pageUrl}" />

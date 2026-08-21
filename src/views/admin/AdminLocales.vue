@@ -49,7 +49,7 @@ onMounted(load)
 
 <template>
   <div class="admin-page">
-    <p class="admin-page__subtitle">控制前台可选语言，关闭后用户将无法切换到该语言</p>
+    <p class="admin-page__subtitle">控制前台可选语言。巴西葡萄牙语代码为 pt-BR，关闭后用户将无法切换到该语言</p>
 
     <div class="admin-page__form card">
       <h3>语言开关</h3>

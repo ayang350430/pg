@@ -118,7 +118,7 @@ export async function getOrCreateUserSession(user) {
     `INSERT INTO support_messages
       (session_id, sender_type, sender_id, sender_name, content)
      VALUES (?, 'system', NULL, '系统', ?)`,
-    [id, '已接入在线客服，请描述您的问题，客服会尽快回复。'],
+    [id, 'i18n:support.welcome'],
   )
   const row = await queryOne('SELECT * FROM support_sessions WHERE id = ?', [id])
   return rowSession(row)
@@ -267,7 +267,7 @@ export async function closeSession(sessionId, admin) {
       session.id,
       admin?.id || null,
       String(admin?.username || '系统').slice(0, 64),
-      '客服已结束本次会话。如需继续请重新发起在线咨询。',
+      'i18n:support.closed',
     ],
   )
 

@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { ElPagination } from 'element-plus'
 import { adminApi } from '@/api/admin'
 import { useAdminStore } from '@/stores/admin'
 import { usePartnershipConfigStore } from '@/stores/partnershipConfig'
@@ -7,6 +8,7 @@ import { formatCommissionRateLabel } from '@/utils/partnershipCommission'
 import { partnershipCommissionTiers as DEFAULT_TIERS } from '@/data/partnershipPlan'
 import { isActiveMember } from '@/utils/partnershipTeam'
 import { usePartnershipMoney } from '@/composables/usePartnershipMoney'
+import { formatAdminTime } from '@/utils/datetime'
 
 const adminStore = useAdminStore()
 const partnershipConfig = usePartnershipConfigStore()
@@ -17,6 +19,11 @@ const msg = ref('')
 const team = ref(null)
 const searchQ = ref('')
 const searchResults = ref([])
+const agentPage = ref(1)
+const agentPageSize = ref(20)
+const agentTotal = ref(0)
+const agentsLoading = ref(false)
+let agentSearchSeq = 0
 const selectedUserId = ref('')
 const rulesOpen = ref(false)
 const financeOpen = ref(true)
@@ -39,6 +46,21 @@ const settlePaying = ref(false)
 const settlePayingAll = ref(false)
 const settleMsg = ref('')
 const settleMsgOk = ref(false)
+const teamDeposits = ref([])
+const teamDepositsLoading = ref(false)
+
+const depositStatusLabel = {
+  pending: '待确认',
+  completed: '已完成',
+  expired: '已过期',
+  rejected: '已拒绝',
+}
+
+const depositMethodLabel = {
+  usdt: 'USDT',
+  cny_qrcode: '扫码(CNY)',
+  cny_merchant: '商户(CNY)',
+}
 
 const isAdmin = computed(() => adminStore.admin?.role === 'admin')
 
@@ -142,6 +164,29 @@ function userInitial(name) {
   return (name || '?').slice(0, 1).toUpperCase()
 }
 
+function depositMethodText(order) {
+  if (order.payMethod === 'cny_qrcode') {
+    return order.cnyChannel === 'alipay' ? '支付宝' : '微信'
+  }
+  return depositMethodLabel[order.payMethod] || `${order.payCurrency || ''} ${order.payNetwork || ''}`.trim()
+}
+
+async function loadTeamDeposits(userId) {
+  if (!userId) {
+    teamDeposits.value = []
+    return
+  }
+  teamDepositsLoading.value = true
+  try {
+    const res = await adminApi.team.deposits({ userId })
+    teamDeposits.value = res.data || []
+  } catch {
+    teamDeposits.value = []
+  } finally {
+    teamDepositsLoading.value = false
+  }
+}
+
 async function loadTeam(userId) {
   loading.value = true
   msg.value = ''
@@ -160,16 +205,52 @@ async function loadTeam(userId) {
   }
 }
 
-async function searchUsers() {
+async function searchUsers(opts = {}) {
   if (!isAdmin.value) return
-  const res = await adminApi.team.search(searchQ.value.trim())
-  searchResults.value = res.data || []
+  const page = Math.max(1, Number(opts.page ?? agentPage.value) || 1)
+  const pageSize = Math.min(50, Math.max(10, Number(opts.pageSize ?? agentPageSize.value) || 20))
+  agentPage.value = page
+  agentPageSize.value = pageSize
+  const seq = ++agentSearchSeq
+  agentsLoading.value = true
+  try {
+    const res = await adminApi.team.search(searchQ.value.trim(), {
+      page,
+      pageSize,
+    })
+    if (seq !== agentSearchSeq) return
+    const payload = res?.data && Array.isArray(res.data.items) ? res.data : res
+    const items = Array.isArray(payload?.items) ? payload.items : []
+    searchResults.value = items
+    agentTotal.value = Number(payload?.total) || items.length
+    const serverPage = Number(payload?.page)
+    if (serverPage > 0) agentPage.value = serverPage
+    const serverSize = Number(payload?.pageSize)
+    if (serverSize > 0) agentPageSize.value = serverSize
+  } finally {
+    if (seq === agentSearchSeq) agentsLoading.value = false
+  }
+}
+
+function resetAgentSearch() {
+  return searchUsers({ page: 1 })
+}
+
+function onAgentPageChange(page) {
+  searchUsers({ page })
+}
+
+function onAgentPageSizeChange(pageSize) {
+  searchUsers({ page: 1, pageSize })
 }
 
 async function pickUser(id) {
   selectedUserId.value = String(id)
-  await loadTeam(id)
-  if (isAdmin.value) await previewSettlement(false)
+  await Promise.all([
+    loadTeam(id),
+    loadTeamDeposits(id),
+    isAdmin.value ? previewSettlement(false) : Promise.resolve(),
+  ])
 }
 
 async function loadTierSettings() {
@@ -253,7 +334,9 @@ async function resetTierDefaults() {
 
 async function refresh() {
   await loadTierSettings()
+  if (isAdmin.value) await searchUsers()
   await loadTeam(selectedUserId.value || undefined)
+  await loadTeamDeposits(selectedUserId.value || undefined)
   if (isAdmin.value && selectedUserId.value) {
     await previewSettlement(false)
   }
@@ -335,6 +418,7 @@ onMounted(async () => {
     selectedUserId.value = String(roots[0])
   }
   await loadTeam(selectedUserId.value || undefined)
+  await loadTeamDeposits(selectedUserId.value || undefined)
 })
 </script>
 
@@ -381,7 +465,7 @@ onMounted(async () => {
       <div class="admin-team__picker-head">
         <div>
           <h3>选择代理</h3>
-          <p>搜索前台用户查看团队与佣金</p>
+          <p>搜索后用分页查看，选中一名用户即可加载代理数据</p>
         </div>
         <button type="button" class="btn btn--ghost btn--sm" :disabled="loading" @click="refresh">
           刷新
@@ -393,28 +477,46 @@ onMounted(async () => {
           v-model="searchQ"
           type="search"
           placeholder="用户名 / 邀请码 / ID"
-          @keyup.enter="searchUsers"
+          @keyup.enter="resetAgentSearch"
         />
-        <button type="button" class="btn btn--primary btn--sm" @click="searchUsers">搜索</button>
+        <button type="button" class="btn btn--primary btn--sm" @click="resetAgentSearch">搜索</button>
       </div>
 
-      <div v-if="searchResults.length" class="admin-team__chips">
+      <div
+        v-if="searchResults.length"
+        :key="`agents-${agentPage}-${agentPageSize}`"
+        class="admin-team__agent-list"
+      >
         <button
           v-for="u in searchResults"
           :key="u.id"
           type="button"
-          class="admin-team__chip"
-          :class="{ active: String(u.id) === selectedUserId }"
+          class="admin-team__agent-row"
+          :class="{ 'admin-team__agent-row--active': String(u.id) === selectedUserId }"
           @click="pickUser(u.id)"
         >
           <span class="admin-team__chip-avatar">{{ userInitial(u.username) }}</span>
-          <span class="admin-team__chip-body">
+          <span class="admin-team__agent-main">
             <strong>{{ u.username }}</strong>
             <small>ID {{ u.id }} · {{ u.inviteCode }}</small>
           </span>
+          <span class="admin-team__agent-recharge">{{ fmt(u.totalRecharge) }}</span>
         </button>
       </div>
-      <div v-else-if="!loading" class="admin-team__picker-empty">
+      <div v-if="searchResults.length || agentsLoading" class="admin-team__agent-pager">
+        <ElPagination
+          background
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="agentTotal"
+          :current-page="agentPage"
+          :page-size="agentPageSize"
+          :page-sizes="[10, 20, 50]"
+          :pager-count="7"
+          @current-change="onAgentPageChange"
+          @size-change="onAgentPageSizeChange"
+        />
+      </div>
+      <div v-else-if="!agentsLoading && !loading" class="admin-team__picker-empty">
         <span class="admin-team__picker-icon" aria-hidden="true">🔍</span>
         <p>搜索并选择一名前台用户查看代理数据</p>
       </div>
@@ -713,6 +815,47 @@ onMounted(async () => {
         </div>
       </section>
 
+      <section class="card admin-team__section">
+        <header class="admin-team__section-head">
+          <h3>团队充值记录</h3>
+          <span class="admin-team__count">{{ teamDeposits.length }} 条</span>
+        </header>
+        <div class="admin-page__table-wrap">
+          <table class="admin-team__table">
+            <thead>
+              <tr>
+                <th>用户</th>
+                <th>到账</th>
+                <th>应付</th>
+                <th>方式</th>
+                <th>状态</th>
+                <th>时间</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="teamDepositsLoading">
+                <td colspan="6">加载充值记录…</td>
+              </tr>
+              <tr v-else-if="!teamDeposits.length">
+                <td colspan="6">该代理线暂无充值记录</td>
+              </tr>
+              <tr v-for="order in teamDeposits" :key="order.id">
+                <td>{{ order.username || `#${order.userId}` }}</td>
+                <td>{{ fmt(order.amountBrl) }}</td>
+                <td>{{ order.payAmount }} {{ order.payCurrency }}</td>
+                <td>{{ depositMethodText(order) }}</td>
+                <td>
+                  <span class="adm-status" :class="`adm-status--${order.status}`">
+                    {{ depositStatusLabel[order.status] || order.status }}
+                  </span>
+                </td>
+                <td>{{ formatAdminTime(order.createdAt) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <div v-if="!visibleTiers.length" class="card admin-team__empty">
         <span class="admin-team__empty-icon" aria-hidden="true">👥</span>
         <h4>暂无下级成员</h4>
@@ -975,6 +1118,79 @@ onMounted(async () => {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  &__agent-list {
+    overflow: visible;
+    border: 1px solid var(--adm-card-border);
+    border-radius: 10px;
+    background: var(--adm-bg-2, rgba(255, 255, 255, 0.02));
+  }
+
+  &__agent-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--adm-card-border);
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &:hover {
+      background: rgba(212, 160, 23, 0.08);
+    }
+
+    &--active {
+      background: var(--adm-gold-dim);
+    }
+  }
+
+  &__agent-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong {
+      font-size: 13px;
+    }
+
+    small {
+      font-size: 11px;
+      color: var(--adm-text-3);
+    }
+  }
+
+  &__agent-recharge {
+    font-size: 12px;
+    color: var(--adm-gold);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  &__agent-count {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--adm-text-3);
+  }
+
+  &__agent-pager {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    pointer-events: auto;
   }
 
   &__bound-list {

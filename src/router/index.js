@@ -19,6 +19,7 @@ const ADMIN_PATH_MAP = {
   display_currency: '/admin/display-currency',
   users: '/admin/users',
   payment: '/admin/payment',
+  dashboard: '/admin/dashboard',
   team: '/admin/team',
   support: '/admin/support',
   support_chat: '/admin/support-chat',
@@ -90,7 +91,8 @@ const routes = [
     component: () => import('@/layouts/AdminLayout.vue'),
     meta: { requiresAdmin: true },
     children: [
-      { path: '', redirect: '/admin/banners' },
+      { path: '', redirect: '/admin/dashboard' },
+      { path: 'dashboard', name: 'AdminDashboard', component: () => import('@/views/admin/AdminDashboard.vue'), meta: { adminModule: 'dashboard' } },
       { path: 'banners', name: 'AdminBanners', component: () => import('@/views/admin/AdminBanners.vue'), meta: { adminModule: 'banners' } },
       { path: 'home-announcement', name: 'AdminHomeAnnouncement', component: () => import('@/views/admin/AdminHomeAnnouncement.vue'), meta: { adminModule: 'banners' } },
       { path: 'cashback', name: 'AdminCashback', component: () => import('@/views/admin/AdminCashback.vue'), meta: { adminModule: 'cashback' } },

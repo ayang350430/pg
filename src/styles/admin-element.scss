@@ -1,0 +1,80 @@
+/* Element Plus 跟后台金/暗色对齐；弹层挂到 body，变量写在 html.dark */
+:root {
+  --el-color-primary: #d4a017;
+  --el-color-primary-light-3: #e0b83a;
+  --el-color-primary-light-5: #ebd078;
+  --el-color-primary-light-7: #f3e4a8;
+  --el-color-primary-light-8: #f8efc8;
+  --el-color-primary-light-9: #fbf6e4;
+  --el-color-primary-dark-2: #b8860b;
+}
+
+html.dark {
+  --el-color-primary: #e0b83a;
+  --el-color-primary-light-3: #c9a322;
+  --el-color-primary-light-5: #8a7218;
+  --el-color-primary-light-7: #5c4c12;
+  --el-color-primary-light-8: #3d340e;
+  --el-color-primary-light-9: #2a240a;
+  --el-color-primary-dark-2: #f0c14b;
+  --el-bg-color: #161b24;
+  --el-bg-color-overlay: #1c2330;
+  --el-fill-color-blank: #161b24;
+  --el-text-color-primary: #eef1f6;
+  --el-text-color-regular: #c5cad6;
+  --el-text-color-secondary: #8b93a7;
+  --el-text-color-placeholder: #6b7385;
+  --el-border-color: rgba(255, 255, 255, 0.12);
+  --el-border-color-light: rgba(255, 255, 255, 0.08);
+  --el-border-color-lighter: rgba(255, 255, 255, 0.06);
+  --el-fill-color-light: rgba(255, 255, 255, 0.06);
+}
+
+.admin-shell {
+  --el-font-size-base: 13px;
+}
+
+.admin-shell .el-pagination {
+  --el-pagination-bg-color: transparent;
+  --el-pagination-button-bg-color: var(--adm-card, #161b24);
+  --el-pagination-hover-color: var(--el-color-primary);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  row-gap: 8px;
+  pointer-events: auto;
+}
+
+.admin-shell .el-pagination .el-pager li,
+.admin-shell .el-pagination button {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.admin-shell--dark .el-pagination.is-background .el-pager li:not(.is-active),
+.admin-shell--dark .el-pagination.is-background .btn-prev,
+.admin-shell--dark .el-pagination.is-background .btn-next {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--adm-text-2, #9aa3b5);
+}
+
+.admin-shell--light .el-pagination.is-background .el-pager li:not(.is-active),
+.admin-shell--light .el-pagination.is-background .btn-prev,
+.admin-shell--light .el-pagination.is-background .btn-next {
+  background-color: #f3f4f6;
+  color: #4b5563;
+}
+
+.admin-shell .el-date-editor {
+  --el-datepicker-border-color: var(--adm-card-border, rgba(255, 255, 255, 0.1));
+}
+
+.admin-shell--dark .el-date-editor.el-input__wrapper,
+.admin-shell--dark .el-date-editor.el-range-editor {
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: 0 0 0 1px var(--adm-card-border, rgba(255, 255, 255, 0.1)) inset;
+}
+
+.admin-shell--light .el-date-editor.el-input__wrapper,
+.admin-shell--light .el-date-editor.el-range-editor {
+  background: #fff;
+}

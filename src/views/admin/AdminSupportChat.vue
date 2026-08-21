@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { adminApi } from '@/api/admin'
+import { displaySupportMessageAdmin } from '@/utils/supportMessage'
 
 const statusFilter = ref('open')
 const sessions = ref([])
@@ -260,7 +261,7 @@ onUnmounted(() => {
               <span>{{ m.senderName || m.senderType }}</span>
               <time>{{ fmtTime(m.createdAt) }}</time>
             </div>
-            <p>{{ m.content }}</p>
+            <p>{{ displaySupportMessageAdmin(m.content) }}</p>
           </div>
         </div>
 
@@ -300,7 +301,7 @@ onUnmounted(() => {
                 <span>{{ m.senderName || m.senderType }}</span>
                 <time>{{ fmtTime(m.createdAt) }}</time>
               </div>
-              <p>{{ m.content }}</p>
+              <p>{{ displaySupportMessageAdmin(m.content) }}</p>
             </div>
           </div>
         </div>

@@ -378,7 +378,9 @@ async function recoveredCentsSinceLastEnter(conn, userId) {
     conn,
     `SELECT COALESCE(SUM(amount_cents), 0) AS total
      FROM wallet_log
-     WHERE user_id = ? AND type = 'game_recover' AND id > ? AND amount_cents > 0`,
+     WHERE user_id = ? AND type = 'game_recover' AND id > ? AND amount_cents > 0
+       AND unique_id NOT LIKE '%:rf:%'
+       AND unique_id NOT LIKE '%:rb:%'`,
     [userId, lastEnter.id],
   )
   const raw = row?.total

@@ -15,6 +15,8 @@ const locks = new Map() // userId -> Promise chain（同用户串行）
 const lockStore = new AsyncLocalStorage() // 可重入：同一调用链内不再排队
 const MAX_ATTEMPTS = 40
 const BASE_DELAY_MS = 8000
+/** 对局开始后这段时间内禁止后台自动结算/提回，避免把正在玩的钱提前抽走 */
+const LIVE_SESSION_GRACE_MS = 3 * 60 * 1000
 let timer = null
 let deps = null
 let ticking = false
@@ -23,6 +25,26 @@ function money2(n) {
   return Math.round(Number(n) * 100) / 100
 }
 
+// 检查是否在对局中
+async function isLiveInPlaySession(userId) {
+  try {
+    const { queryOne } = await import('../db.mjs')
+    const row = await queryOne(
+      `SELECT create_time FROM wallet_log
+        WHERE user_id = ? AND type = 'game_enter'
+        ORDER BY id DESC LIMIT 1`,
+      [userId],
+    )
+    if (!row?.create_time) return false
+    const started = new Date(row.create_time).getTime()
+    if (!Number.isFinite(started)) return false
+    return Date.now() - started < LIVE_SESSION_GRACE_MS
+  } catch {
+    return true
+  }
+}
+
+// 调度上游回收
 export function scheduleUpstreamRecovery(userId, apiCode = '*') {
   if (!userId || !config.gameApi?.enabled) return
   const id = String(userId)
@@ -33,8 +55,9 @@ export function scheduleUpstreamRecovery(userId, apiCode = '*') {
     pending.set(id, row)
   }
   row.codes.add(code)
-  row.nextAt = Math.min(row.nextAt || Date.now(), Date.now() + 500)
+  row.nextAt = Math.min(row.nextAt || Date.now(), Date.now() + 200)
   ensureTimer()
+  void tick().catch((err) => console.warn('[recover-queue]', err?.message || err))
 }
 
 /** 退出已收净时清掉待回收队列，避免后台再点点加余额导致页面一直跳 */
@@ -43,14 +66,16 @@ export function clearUpstreamRecovery(userId) {
   pending.delete(String(userId))
 }
 
+// 确保定时器
 function ensureTimer() {
   if (timer || !deps) return
   timer = setInterval(() => {
     tick().catch((err) => console.warn('[recover-queue]', err?.message || err))
-  }, 5000)
+  }, 2000)
   if (typeof timer.unref === 'function') timer.unref()
 }
 
+// 启动上游回收工作器
 export function startUpstreamRecoveryWorker(handlers) {
   deps = handlers
   ensureTimer()
@@ -77,6 +102,7 @@ export function withUserMoneyLock(userId, fn) {
   return next
 }
 
+// 定时器执行
 async function tick() {
   if (!deps || ticking) return
   ticking = true
@@ -202,6 +228,7 @@ async function reconcileOrphanDeposits() {
   }
 }
 
+// 执行上游回收
 async function runRecovery(userId, row) {
   const { findUser } = deps
   let user = await findUser(userId)
@@ -210,8 +237,12 @@ async function runRecovery(userId, row) {
     return
   }
 
-  // game_in_play 未清时：先尝试结算本局，避免队列一直空转导致无法进下一款
+  // 对局中：宽限期内绝不结算/提回（刚进游也会入队扫其它线路，会把正在玩的钱抽走）
   if ((Number(user.gameInPlay) || 0) >= 0.01) {
+    if (await isLiveInPlaySession(userId)) {
+      row.nextAt = Date.now() + BASE_DELAY_MS
+      return
+    }
     try {
       const { exitGameSession } = await import('./game.mjs')
       const { settleGameExit } = await import('./wallet.mjs')
@@ -259,7 +290,7 @@ async function runRecovery(userId, row) {
       const all = await recoverAllProviders(user, { fast: false })
       if (all.partial) still.add('*')
     } else {
-      const skipCredit = (Number(user.gameInPlay) || 0) < 0.01
+      const skipCredit = (Number(user.gameInPlay) || 0) >= 0.01
       const gameCurrency = await resolveUserGameCurrency(user)
       const rec = await recoverProviderToGameWallet(user, code, { skipCredit, currency: gameCurrency })
       if (!rec.ok || (Math.floor(rec.upstreamRemaining || 0) >= 1 && !rec.dust)) still.add(code)

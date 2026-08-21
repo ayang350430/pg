@@ -2,7 +2,8 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { adminApi } from '@/api/admin'
 import { bannerImageUrl } from '@/utils/media'
-import { emptyI18nMap, normalizeI18nForm, pickI18nText, listConfiguredBannerLocales } from '@/composables/useActivityI18n'
+import { emptyI18nMap, normalizeI18nForm, pickI18nText, listConfiguredBannerLocales, hasI18nLocale } from '@/composables/useActivityI18n'
+import { resolveAdminLanguages } from '@/admin/localeCatalog'
 
 const list = ref([])
 const languages = ref([])
@@ -38,11 +39,13 @@ watch(activeLocale, () => {
 
 async function loadLocales() {
   const res = await adminApi.locales.get()
-  languages.value = res.data.languages || []
+  languages.value = resolveAdminLanguages(res.data)
   defaultLocale.value = res.data.defaultLocale || 'pt-BR'
   const enabled = enabledLanguages.value
-  if (enabled.length && !enabled.some((l) => l.code === activeLocale.value)) {
-    activeLocale.value = enabled[0].code
+  if (enabled.length) {
+    activeLocale.value = enabled.some((l) => l.code === defaultLocale.value)
+      ? defaultLocale.value
+      : enabled[0].code
   }
 }
 
@@ -56,7 +59,19 @@ function displayTitle(item) {
 }
 
 function displayImage(item, locale = defaultLocale.value) {
-  return pickI18nText(item.imageI18n, locale, item.image || '')
+  const own = String(item.imageI18n?.[locale] || '').trim()
+  if (own) return own
+  return String(
+    item.image
+    || item.imageI18n?.['zh-CN']
+    || item.imageI18n?.['pt-BR']
+    || item.imageI18n?.['en-US']
+    || '',
+  ).trim()
+}
+
+function hasLocaleImage(item, locale) {
+  return hasI18nLocale(item.imageI18n, locale)
 }
 
 function edit(item) {
@@ -152,7 +167,7 @@ onMounted(async () => {
 <template>
   <div class="admin-page bn-page">
     <p class="admin-page__subtitle">
-      管理首页轮播 Banner。每种语言单独上传图片；前台仅显示当前语言已配置的 Banner（推荐一条 Banner 内填齐多语言，勿重复建多条）。
+      首页轮播完全由本页配置，前台不会使用内置图。每种语言单独上传图片；用户只看到当前语言已上传的 Banner。类型可填跳转路径，例如 /cms/2、/invite、/vip。
     </p>
 
     <div class="admin-page__form card bn-form">
@@ -171,11 +186,11 @@ onMounted(async () => {
           <span class="bn-locale-tabs__code">{{ lang.code }}</span>
         </button>
       </div>
-      <p class="bn-locale-hint">当前编辑语言：{{ activeLocale }}</p>
+      <p class="bn-locale-hint">当前编辑语言：{{ activeLocale }}。切换到 Português (Brasil) 后需单独上传葡语图片。</p>
 
       <div class="admin-page__grid">
         <label>ID<input v-model="form.id" :disabled="!!editing" type="number" /></label>
-        <label>类型<input v-model="form.type" placeholder="jili / pg / promo" /></label>
+        <label>类型<input v-model="form.type" placeholder="/cms/2 或 promo" /></label>
         <label class="full">
           标题 ({{ activeLocale }})
           <input v-model="form.titleI18n[activeLocale]" :placeholder="`请输入 ${activeLocale} 标题`" />
@@ -225,12 +240,12 @@ onMounted(async () => {
           <strong>#{{ item.id }} {{ displayTitle(item) }}</strong>
           <div class="bn-item__i18n">
             <span v-for="lang in enabledLanguages" :key="lang.code" class="bn-item__tag">
-              {{ lang.code }}: {{ pickI18nText(item.titleI18n, lang.code, item.title) || '—' }}
+              {{ lang.code }}: {{ hasI18nLocale(item.titleI18n, lang.code) ? (item.titleI18n[lang.code] || '—') : '未配置' }}
             </span>
           </div>
           <div class="bn-item__i18n">
             <span v-for="lang in enabledLanguages" :key="`img-${lang.code}`" class="bn-item__tag">
-              {{ lang.code }}图: {{ displayImage(item, lang.code) ? '✓' : '—' }}
+              {{ lang.code }}图: {{ hasLocaleImage(item, lang.code) ? '✓' : '未配置' }}
             </span>
           </div>
           <p class="text-muted">

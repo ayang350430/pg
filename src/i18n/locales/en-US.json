@@ -1,5 +1,5 @@
 {
-  "brand": "PG Baxi",
+  "brand": "Panda Herói",
   "nav": {
     "jogo": "Games",
     "invite": "Invite",
@@ -66,7 +66,7 @@
     "catHall": "Lobby",
     "copyright": "All rights reserved",
     "appBanner": {
-      "title": "PG Baxi",
+      "title": "Panda Herói",
       "subtitle": "Smoother play, safer entertainment",
       "download": "Get App",
       "hintTitle": "Install App",
@@ -115,6 +115,9 @@
     "hotGames": "Hot Games",
     "classicSubtitle": "Mega jackpots await",
     "rebateBadge": "Up to 1.20% unlimited rebate",
+    "promoBannerKicker": "PG Slots",
+    "promoBannerTitle": "Monthly Salary",
+    "promoBannerCta": "Free bonus waiting for you",
     "promo": {
       "pg": "Classic slots, fan favorites",
       "cq9": "Creative fun gameplay",
@@ -304,7 +307,7 @@
     "tier2Rate": "Team stats",
     "tier3Rate": "Team stats",
     "commissionRange": "35%-70%",
-    "heroTitle": "PG BAXI Agent Commission Plan",
+    "heroTitle": "Panda Herói Agent Commission Plan",
     "heroSub": "Invite sub-agents and earn tiered commission by net profit and active members",
     "tableTitle": "Commission Tiers",
     "tableProfit": "Net Profit",
@@ -385,6 +388,8 @@
     "onlineDesc": "In-site chat (login required)",
     "onlineTitle": "Live support",
     "onlineStatus": "Support is online — describe your issue",
+    "welcome": "You are connected to live support. Please describe your issue and we will reply as soon as possible.",
+    "closedByAgent": "This support session was closed. Open support again if you still need help.",
     "sessionClosed": "This session ended. Open support again.",
     "loading": "Connecting…",
     "empty": "No messages yet — say hello",
@@ -511,7 +516,7 @@
   "language": {
     "title": "Choose Language",
     "zh": "Chinese",
-    "pt": "Portuguese",
+    "pt": "Portuguese (Brazil)",
     "en": "English",
     "changed": "Language updated"
   }

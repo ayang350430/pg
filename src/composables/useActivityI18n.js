@@ -49,29 +49,16 @@ export function listConfiguredLocales(activity) {
   return codes
 }
 
-/** Banner 已配置的语言（标题/副标题/图片任一有值） */
+/** Banner 已配置的语言：该语言自己有图片即算已配置，不借用其他语言的图 */
 export function listConfiguredBannerLocales(banner) {
   if (!banner) return []
-  const codes = []
-  for (const code of LOCALE_CODES) {
-    const filled =
-      hasI18nLocale(banner.titleI18n, code)
-      || hasI18nLocale(banner.subtitleI18n, code)
-      || hasI18nLocale(banner.imageI18n, code)
-    if (filled) codes.push(code)
-  }
-  if (!codes.length) {
-    const legacyImage = banner.image && String(banner.image).trim()
-    const legacyTitle = banner.title && String(banner.title).trim()
-    if (legacyImage || legacyTitle) return ['pt-BR']
-  }
-  return codes
+  return LOCALE_CODES.filter((code) => hasI18nLocale(banner.imageI18n, code))
 }
 
-/** 前台是否展示：仅显示已配置当前语言的 Banner */
+/** 前台是否展示：仅显示当前语言已上传图片的 Banner */
 export function bannerVisibleForLocale(banner, locale) {
   if (!banner) return false
-  return listConfiguredBannerLocales(banner).includes(locale)
+  return hasI18nLocale(banner.imageI18n, locale)
 }
 
 /** 活动主配置语言：仅一种则用它；多种时优先有标题的语言 */
@@ -115,6 +102,5 @@ export function bannerField(banner, field, locale) {
 export function bannerFieldStrict(banner, field, locale) {
   if (!banner) return ''
   const i18nKey = `${field}I18n`
-  const legacy = banner[field] || ''
-  return pickI18nTextStrict(banner[i18nKey], locale, legacy)
+  return pickI18nTextStrict(banner[i18nKey], locale, '')
 }

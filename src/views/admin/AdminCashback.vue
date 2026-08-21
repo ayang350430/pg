@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { adminApi } from '@/api/admin'
 import { emptyI18nMap, normalizeI18nForm } from '@/composables/useActivityI18n'
+import { resolveAdminLanguages } from '@/admin/localeCatalog'
 
 const setting = ref({
   title: '',
@@ -52,7 +53,7 @@ function giftBonusRate(row) {
 
 async function loadLocales() {
   const res = await adminApi.locales.get()
-  languages.value = res.data.languages || []
+  languages.value = resolveAdminLanguages(res.data)
   activeLocale.value = res.data.defaultLocale || 'pt-BR'
 }
 

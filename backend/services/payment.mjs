@@ -215,15 +215,15 @@ export async function createDepositOrder(userId, usdtAmount, gift = 0, options =
   }
 }
 
-// 列出存款订单（后台）
-export async function listDepositOrders({ status, userId, username, limit = 100, offset = 0 } = {}) {
-  let sql = `
-    SELECT d.*, u.username
-    FROM deposit_orders d
-    LEFT JOIN users u ON u.id = d.user_id
-    WHERE 1=1
-  `
-  const params = []
+function ymdStamp(raw, end = false) {
+  const s = String(raw || '').slice(0, 10)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return ''
+  return end ? `${s} 23:59:59` : `${s} 00:00:00`
+}
+
+function applyDepositFilters(sql, params, {
+  status, userId, userIds, username, from, to,
+} = {}) {
   if (status) {
     sql += ' AND d.status = ?'
     params.push(status)
@@ -232,10 +232,42 @@ export async function listDepositOrders({ status, userId, username, limit = 100,
     sql += ' AND d.user_id = ?'
     params.push(Number(userId))
   }
+  const idList = Array.isArray(userIds)
+    ? [...new Set(userIds.map((id) => Number(id)).filter((id) => id > 0))]
+    : []
+  if (idList.length) {
+    sql += ` AND d.user_id IN (${idList.map(() => '?').join(',')})`
+    params.push(...idList)
+  }
   if (username) {
     sql += ' AND u.username LIKE ?'
     params.push(`%${username}%`)
   }
+  const start = ymdStamp(from)
+  const end = ymdStamp(to, true)
+  if (start) {
+    sql += ' AND d.created_at >= ?'
+    params.push(start)
+  }
+  if (end) {
+    sql += ' AND d.created_at <= ?'
+    params.push(end)
+  }
+  return sql
+}
+
+// 列出存款订单（后台）
+export async function listDepositOrders({
+  status, userId, userIds, username, from, to, limit = 100, offset = 0,
+} = {}) {
+  let sql = `
+    SELECT d.*, u.username
+    FROM deposit_orders d
+    LEFT JOIN users u ON u.id = d.user_id
+    WHERE 1=1
+  `
+  const params = []
+  sql = applyDepositFilters(sql, params, { status, userId, userIds, username, from, to })
   const lim = Math.max(1, Math.min(Number(limit) || 100, 500))
   const off = Math.max(0, Number(offset) || 0)
   sql += ` ORDER BY d.created_at DESC LIMIT ${lim} OFFSET ${off}`
@@ -247,7 +279,9 @@ export async function listDepositOrders({ status, userId, username, limit = 100,
 }
 
 // 统计存款订单数量（后台）
-export async function countDepositOrders({ status, userId, username } = {}) {
+export async function countDepositOrders({
+  status, userId, userIds, username, from, to,
+} = {}) {
   let sql = `
     SELECT COUNT(*) AS cnt
     FROM deposit_orders d
@@ -255,18 +289,7 @@ export async function countDepositOrders({ status, userId, username } = {}) {
     WHERE 1=1
   `
   const params = []
-  if (status) {
-    sql += ' AND d.status = ?'
-    params.push(status)
-  }
-  if (userId) {
-    sql += ' AND d.user_id = ?'
-    params.push(Number(userId))
-  }
-  if (username) {
-    sql += ' AND u.username LIKE ?'
-    params.push(`%${username}%`)
-  }
+  sql = applyDepositFilters(sql, params, { status, userId, userIds, username, from, to })
   const row = await queryOne(sql, params)
   return Number(row?.cnt || 0)
 }

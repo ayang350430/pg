@@ -322,3 +322,32 @@
   z-index: 100;
   box-shadow: var(--adm-shadow);
 }
+
+/* 后台隐藏全部滚动条，滚轮 / 触控仍可滑动 */
+.admin-shell,
+.admin-shell *,
+html.pg-admin,
+html.pg-admin body,
+html.pg-admin #app {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.admin-shell::-webkit-scrollbar,
+.admin-shell *::-webkit-scrollbar,
+html.pg-admin::-webkit-scrollbar,
+html.pg-admin body::-webkit-scrollbar,
+html.pg-admin #app::-webkit-scrollbar,
+html.pg-admin *::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+  background: transparent !important;
+}
+
+html.pg-admin .el-scrollbar__bar,
+.admin-shell .el-scrollbar__bar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}

@@ -10,6 +10,7 @@ import {
   primaryConfiguredLocale,
 } from '@/composables/useActivityI18n'
 import { bannerImageUrl } from '@/utils/media'
+import { resolveAdminLanguages } from '@/admin/localeCatalog'
 
 const { shellClass } = useAdminTheme()
 
@@ -115,7 +116,7 @@ function openFrontend(item) {
 
 async function loadLocales() {
   const res = await adminApi.locales.get()
-  languages.value = res.data.languages || []
+  languages.value = resolveAdminLanguages(res.data)
   defaultLocale.value = res.data.defaultLocale || 'pt-BR'
   const enabled = enabledLanguages.value
   if (enabled.length && !enabled.some((l) => l.code === activeLocale.value)) {
