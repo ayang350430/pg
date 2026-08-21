@@ -20,7 +20,7 @@ function toggleLocale() {
 <template>
   <header class="app-header">
     <RouterLink to="/" class="app-header__brand">
-      <BrandLogo variant="wordmark" :height="28" />
+      <BrandLogo variant="wordmark" :height="40" />
     </RouterLink>
 
     <div class="app-header__actions">

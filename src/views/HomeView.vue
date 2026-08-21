@@ -161,7 +161,7 @@ onUnmounted(() => {
         </button>
 
         <div class="super-home__logo-wrap">
-          <BrandLogo variant="wordmark" :height="32" />
+          <BrandLogo variant="wordmark" :height="48" />
         </div>
       </div>
 
@@ -268,7 +268,7 @@ onUnmounted(() => {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 8px 10px;
+    padding: 6px 10px;
     background: var(--bg-card);
     position: sticky;
     top: 0;
@@ -310,7 +310,8 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     min-width: 0;
-    overflow: hidden;
+    flex: 1;
+    overflow: visible;
   }
 
   &__header-actions {

@@ -37,7 +37,7 @@ function go(item) {
       <div class="drawer__backdrop" @click="emit('close')" />
       <aside class="drawer__panel">
         <div class="drawer__head">
-          <BrandLogo variant="wordmark" :height="34" />
+          <BrandLogo variant="wordmark" :height="42" />
           <button type="button" class="drawer__close" @click="emit('close')">
             <img src="/static/images/off.png" alt="close" />
           </button>

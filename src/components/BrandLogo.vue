@@ -73,13 +73,17 @@ function sizePx(height) {
   align-items: center;
   max-width: 100%;
   min-width: 0;
-  flex-shrink: 1;
+  flex-shrink: 0;
   height: var(--logo-h, 28px);
+
+  &--wordmark {
+    height: var(--logo-h, 28px);
+  }
 
   &__wordmark {
     height: 100%;
     width: auto;
-    max-width: min(200px, 58vw);
+    max-width: min(260px, 70vw);
     object-fit: contain;
     object-position: left center;
     display: block;
