@@ -6,9 +6,9 @@ import { query, queryOne, execute, withTransaction, queryOneConn } from '../db.m
 import { findUser, updateUser } from './users.mjs'
 import { recalcVipLevel, applyUpgradeBonus } from './vip.mjs'
 import { onUserRecharge } from './referral.mjs'
-import { getPaymentSettings, toPublicDepositConfig, resolveCnyPerUsdt, isMerchantChannelReady, isQrChannelReady } from './paymentSettings.mjs'
+import { getPaymentSettings, toPublicDepositConfig, resolveCnyPerUsdt, resolveMerchantPayAmount, resolveMerchantMethodCode, isMerchantChannelReady, isQrChannelReady } from './paymentSettings.mjs'
 import { creditMainWithConn } from './wallet.mjs'
-import { createGlobalPayOrder, queryGlobalPayOrder, verifyGlobalPaySign } from './globalPay.mjs'
+import { createGlobalPayOrder, queryGlobalPayOrder, verifyGlobalPayNotify, parseNotifyContent } from './globalPay.mjs'
 
 const GLOBALPAY_NOTIFY_LOG = join(dirname(fileURLToPath(import.meta.url)), '../logs/globalpay-notify.log')
 
@@ -32,6 +32,72 @@ export async function logGlobalPayCallback(entry = {}) {
     await appendFile(GLOBALPAY_NOTIFY_LOG, line)
   } catch (err) {
     console.warn('[globalpay-notify] write-log', err?.message || err)
+  }
+}
+
+function parseNotifyPayload(raw) {
+  if (!raw) return null
+  if (typeof raw === 'object') return raw
+  try {
+    const parsed = JSON.parse(raw)
+    return parsed && typeof parsed === 'object' ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+function pickNotifyRecord(body = {}) {
+  const text = (value) => {
+    if (value == null || value === '') return ''
+    return String(value)
+  }
+  const unix = (value) => {
+    const n = Number(value)
+    return Number.isFinite(n) && n > 0 ? n : 0
+  }
+  return {
+    platformOrderNo: text(body.platformOrderNo || body.platformTradeNo),
+    merchantOrderNo: text(body.merchantOrderNo || body.merchantTradeNo || body.out_trade_no),
+    orderAmount: text(body.orderAmount ?? body.orderMoney),
+    orderFee: text(body.orderFee),
+    orderStatus: body.orderStatus ?? body.order_status ?? '',
+    payTime: unix(body.payTime),
+    createTime: unix(body.createTime),
+  }
+}
+
+let notifySchemaReady = false
+
+export async function ensureDepositNotifySchema() {
+  if (notifySchemaReady) return
+  const add = async (column, ddl) => {
+    try {
+      await query(`SELECT ${column} FROM deposit_orders LIMIT 1`)
+    } catch {
+      await execute(ddl)
+    }
+  }
+  await add('notify_payload', 'ALTER TABLE deposit_orders ADD COLUMN notify_payload JSON NULL')
+  await add('notify_at', 'ALTER TABLE deposit_orders ADD COLUMN notify_at DATETIME NULL')
+  notifySchemaReady = true
+}
+
+async function saveDepositNotifyRecord(orderId, record) {
+  if (!orderId || !record) return
+  await ensureDepositNotifySchema()
+  const payload = JSON.stringify(record)
+  await execute(
+    'UPDATE deposit_orders SET notify_payload = ?, notify_at = NOW() WHERE id = ?',
+    [payload, Number(orderId)],
+  )
+  const platformNo = String(record.platformOrderNo || '').slice(0, 64)
+  if (platformNo) {
+    await execute(
+      `UPDATE deposit_orders
+          SET pay_address = ?
+        WHERE id = ? AND (pay_address IS NULL OR pay_address = '' OR pay_address LIKE 'ORDER-%')`,
+      [platformNo, Number(orderId)],
+    )
   }
 }
 
@@ -61,6 +127,10 @@ function rowToOrder(row) {
     createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
     expiresAt: Number(row.expires_at),
     completedAt: row.completed_at,
+    notify: parseNotifyPayload(row.notify_payload),
+    notifyAt: row.notify_at instanceof Date
+      ? row.notify_at.toISOString()
+      : (row.notify_at || ''),
   }
 }
 
@@ -90,6 +160,28 @@ export function calcPayAmountUsdt(usdtAmount, orderId) {
   return Math.round((base + suffix) * 1000000) / 1000000
 }
 
+function digitsOnly(value) {
+  return String(value || '').replace(/\D/g, '')
+}
+
+function resolvePayinPayer(user = {}) {
+  const mobile = digitsOnly(user.phone || user.payerPhone || '')
+  const first = String(user.payerFirstName || '').trim()
+  const last = String(user.payerLastName || '').trim()
+  if (first && last) return { mobile, firstName: first, lastName: last }
+  const uname = String(user.username || '').trim()
+  const parts = uname.split(/[\s._-]+/).filter(Boolean)
+  if (parts.length >= 2) {
+    return {
+      mobile,
+      firstName: parts[0].slice(0, 64),
+      lastName: parts.slice(1).join(' ').slice(0, 64),
+    }
+  }
+  const single = (parts[0] || 'Player').slice(0, 64)
+  return { mobile, firstName: single, lastName: single }
+}
+
 // 创建存款订单（amount 为 USDT 到账本金，数据库字段 amount_brl 为历史命名）
 export async function createDepositOrder(userId, usdtAmount, gift = 0, options = {}) {
   const settings = await getPaymentSettings()
@@ -115,9 +207,10 @@ export async function createDepositOrder(userId, usdtAmount, gift = 0, options =
       if (!isMerchantChannelReady(settings)) {
         throw new Error('商户通道未配置完成，请使用扫码支付或联系客服')
       }
-      payCurrency = 'CNY'
+      const paid = await resolveMerchantPayAmount(usdtAmount, settings, options.methodCode)
+      payCurrency = paid.currency === 'USD' ? 'USD' : paid.currency
       payNetwork = 'MERCHANT'
-      payAmount = Math.round(usdtAmount * cnyPerUsdt * 100) / 100
+      payAmount = paid.amount
       payAddress = `ORDER-${orderId}`
       manualReview = false
     } else {
@@ -166,18 +259,33 @@ export async function createDepositOrder(userId, usdtAmount, gift = 0, options =
 
   if (payNetwork === 'MERCHANT') {
     const user = await findUser(userId)
+    const payer = resolvePayinPayer(user || {})
+    if (payer.mobile.length < 8) {
+      await execute("UPDATE deposit_orders SET status = 'expired' WHERE id = ? AND status = 'pending'", [orderId])
+      throw new Error('请先绑定手机号后再使用商户通道充值')
+    }
     try {
+      const methodCode = resolveMerchantMethodCode(settings, options.methodCode)
+      if (!methodCode) {
+        throw new Error('商户通道未配置支付方式')
+      }
       const created = await createGlobalPayOrder({
         apiUrl: settings.cny.merchant.apiUrl,
         merchantId: settings.cny.merchant.merchantId,
         secretKey: settings.cny.merchant.secretKey,
+        privateKey: settings.cny.merchant.privateKey,
+        methodCode,
         merchantTradeNo: String(orderId),
         amount: payAmount.toFixed(2),
         notifyUrl: options.notifyUrl,
         clientIp: options.clientIp,
         userUniqueId: String(userId),
-        userMobileNumber: user?.phone || user?.payerPhone || '',
-        language: options.language || 'zh-cn',
+        userMobileNumber: payer.mobile,
+        identityNo: user?.payerCPF || '',
+        firstName: payer.firstName,
+        lastName: payer.lastName,
+        userEmail: user?.payerEmail || '',
+        language: options.language || 'en-US',
       })
       paymentUrl = created.payUrl || null
       const platformNo = String(created.platformTradeNo || '').slice(0, 64)
@@ -495,16 +603,16 @@ export async function findTransactionById(txId) {
 }
 
 function flattenNotifyBody(raw = {}) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
-  const nested = raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data) ? raw.data : {}
-  return { ...raw, ...nested }
+  return parseNotifyContent(raw)
 }
 
 function pickNotifyOrderId(body = {}) {
   const candidates = [
     body.out_trade_no,
     body.merchantTradeNo,
+    body.merchantOrderNo,
     body.merchant_trade_no,
+    body.merchant_order_no,
     body.orderId,
     body.order_id,
   ]
@@ -519,7 +627,9 @@ function pickNotifyTradeNo(body = {}) {
   return String(
     body.trade_no
     || body.platformTradeNo
+    || body.platformOrderNo
     || body.platform_trade_no
+    || body.platform_order_no
     || body.third_trade_utr
     || '',
   ).trim()
@@ -530,10 +640,7 @@ function pickNotifyStatusRaw(body = {}) {
 }
 
 function isPaidNotifyStatus(raw) {
-  const n = Number(raw)
-  if (n === 1 || n === 2 || n === 5) return true
-  const s = String(raw ?? '').trim().toLowerCase()
-  return ['success', 'paid', 'completed', 'finish', 'finished', 'ok'].includes(s)
+  return Number(raw) === 10
 }
 
 async function findDepositOrderFromNotify(body = {}) {
@@ -553,17 +660,18 @@ async function findDepositOrderFromNotify(body = {}) {
 
 export function summarizeGlobalPayNotify(body = {}) {
   const flat = flattenNotifyBody(body)
+  const record = pickNotifyRecord(flat)
   return {
     keys: Object.keys(flat).filter((k) => k !== 'sign' && k !== 'sign_type'),
     uid: flat.uid,
-    orderStatus: pickNotifyStatusRaw(flat),
-    merchantTradeNo: flat.merchantTradeNo || flat.out_trade_no || '',
-    platformTradeNo: pickNotifyTradeNo(flat),
+    ...record,
+    merchantTradeNo: record.merchantOrderNo,
+    platformTradeNo: record.platformOrderNo,
   }
 }
 
 /** GlobalPay 代收异步回调。成功需对通道返回 success。 */
-export async function handleGlobalPayNotify(body = {}) {
+export async function handleGlobalPayNotify(body = {}, options = {}) {
   const summary = summarizeGlobalPayNotify(body)
   const done = async (extra) => {
     await logGlobalPayCallback({
@@ -577,21 +685,29 @@ export async function handleGlobalPayNotify(body = {}) {
 
   const settings = await getPaymentSettings()
   const merchant = settings.cny?.merchant || {}
-  const secret = String(merchant.secretKey || '').trim()
-  if (!secret) return done({ ok: false, reason: 'unconfigured' })
-
-  const flat = flattenNotifyBody(body)
-  if (!verifyGlobalPaySign(flat, secret) && !verifyGlobalPaySign(body, secret)) {
-    return done({ ok: false, reason: 'sign' })
-  }
-
-  const uid = Number(flat.uid ?? body.uid)
-  const expectedUid = Number(merchant.merchantId)
-  if (expectedUid && uid && uid !== expectedUid) {
-    return done({ ok: false, reason: 'uid' })
-  }
-
+  const platformKey = String(merchant.platformPublicKey || '').trim()
+  const envelope = body && typeof body === 'object' && !Array.isArray(body) ? body : {}
+  const rawText = String(options.rawBody || '')
+  const signed = platformKey ? verifyGlobalPayNotify(envelope, platformKey, rawText) : false
+  const flat = flattenNotifyBody(envelope)
+  const record = pickNotifyRecord(flat)
   const order = await findDepositOrderFromNotify(flat)
+  if (order) {
+    await saveDepositNotifyRecord(order.id, record)
+  }
+
+  if (!platformKey) return done({ ok: false, reason: 'unconfigured', orderId: order?.id })
+  if (!signed) {
+    console.warn('[globalpay-notify] sign-mismatch', {
+      keys: Object.keys(envelope).filter((k) => k !== 'sign' && k !== 'sign_str'),
+      hasContent: envelope.content != null,
+      contentType: typeof envelope.content,
+      rawLen: rawText.length,
+      method: envelope.method || '',
+    })
+    return done({ ok: false, reason: 'sign', orderId: order?.id })
+  }
+
   if (!order) return done({ ok: false, reason: 'missing' })
 
   const statusRaw = pickNotifyStatusRaw(flat)
@@ -631,6 +747,8 @@ export async function settleMerchantDepositFromQuery(order) {
     apiUrl: merchant.apiUrl,
     merchantId: merchant.merchantId,
     secretKey: merchant.secretKey,
+    privateKey: merchant.privateKey,
+    methodCode: merchant.methodCode,
     merchantTradeNo: String(order.id),
     platformTradeNo: order.payAddress && !String(order.payAddress).startsWith('http')
       ? String(order.payAddress)

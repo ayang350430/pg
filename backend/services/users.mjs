@@ -97,6 +97,7 @@ const PATCH_MAP = {
   avatar: 'avatar',
   uid: 'uid',
   gameCurrency: 'game_currency',
+  phone: 'phone',
 }
 
 // 查找用户
@@ -127,7 +128,10 @@ export async function findUserByUid(uid) {
 // 创建用户
 export async function createUser(data) {
   const uid = data.uid || await allocUniqueUid()
-  const phone = data.phone || ''
+  const phone = String(data.phone || '').trim()
+  const payerPhone = String(data.payerPhone || phone).trim()
+  const payerFirstName = String(data.payerFirstName || '').trim()
+  const payerLastName = String(data.payerLastName || '').trim()
   const vipLevel = data.vipLevel || 0
   const memberSince = data.memberSince || null
   const balance = data.balance || 0
@@ -139,8 +143,9 @@ export async function createUser(data) {
     `INSERT INTO users (
       id, uid, username, password_hash, phone, vip_level, member_since,
       balance, game_balance, total_recharge, total_bet, invite_code,
-      pix_bound, upgrade_bonus_claimed
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      pix_bound, upgrade_bonus_claimed,
+      payer_phone, payer_first_name, payer_last_name
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       data.id,
       uid,
@@ -156,6 +161,9 @@ export async function createUser(data) {
       data.inviteCode,
       data.pixBound ? 1 : 0,
       JSON.stringify(upgradeBonusClaimed),
+      payerPhone,
+      payerFirstName,
+      payerLastName,
     ],
   )
   // 跳过再查库，注册热路径直接返回内存对象
@@ -178,9 +186,9 @@ export async function createUser(data) {
     pixBound: !!data.pixBound,
     payerCPF: '',
     payerEmail: '',
-    payerFirstName: '',
-    payerLastName: '',
-    payerPhone: '',
+    payerFirstName,
+    payerLastName,
+    payerPhone,
     pixKey: '',
     pixType: 'cpf',
     usdtAddress: '',

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { query, queryOne, execute } from '../../db.mjs'
-import { ADMIN_ROLES, ADMIN_MODULES, modulesForRole, allModuleKeys } from '../../constants/adminModules.mjs'
+import { ADMIN_ROLES, ADMIN_MODULES, modulesForRole, allModuleKeys, sanitizeStaffPermissions, isCreatableStaffRole } from '../../constants/adminModules.mjs'
 
 export function parseLinkedUserIdsInput(raw) {
   if (Array.isArray(raw)) {
@@ -41,10 +41,10 @@ export async function ensureAdminStaffSchema() {
   } catch {
     await execute('ALTER TABLE admin_users ADD COLUMN linked_user_ids JSON NULL AFTER linked_user_id')
   }
-  // 扩展角色：客服 cs
+  // 扩展角色：客服 cs、开发人员 developer
   try {
     await execute(
-      "ALTER TABLE admin_users MODIFY COLUMN role ENUM('admin','agent','cs') NOT NULL DEFAULT 'agent'",
+      "ALTER TABLE admin_users MODIFY COLUMN role ENUM('admin','agent','cs','developer') NOT NULL DEFAULT 'agent'",
     )
   } catch (err) {
     console.warn('[admin-schema] role enum', err?.message || err)
@@ -120,13 +120,11 @@ function linkedIdsPayload(linkedUserIds, linkedUserId) {
 export async function createStaff({ username, password, role, permissions, linkedUserId, linkedUserIds }) {
   await ensureAdminStaffSchema()
   const roleKey = String(role || ADMIN_ROLES.AGENT)
-  let perms = permissions || []
-  if (roleKey === ADMIN_ROLES.ADMIN) perms = allModuleKeys()
-  else if (roleKey === ADMIN_ROLES.CS) perms = [ADMIN_MODULES.SUPPORT_CHAT]
-  else {
-    perms = (permissions || []).filter((k) => k !== ADMIN_MODULES.SUPPORT_CHAT && k !== ADMIN_MODULES.PERMISSIONS)
+  if (!isCreatableStaffRole(roleKey)) {
+    throw new Error('无效身份')
   }
-  const linked = linkedIdsPayload(linkedUserIds, linkedUserId)
+  const perms = sanitizeStaffPermissions(roleKey, permissions)
+  const linked = linkedIdsPayload(roleKey === ADMIN_ROLES.AGENT ? linkedUserIds : '', linkedUserId)
   const id = Date.now()
   const passwordHash = await bcrypt.hash(password, 10)
   await execute(
@@ -141,7 +139,8 @@ export async function updateStaffPermissions(id, permissions) {
   const admin = await findStaffRowById(id)
   if (!admin) return null
   if (admin.role === ADMIN_ROLES.ADMIN) return admin
-  await execute('UPDATE admin_users SET permissions = ? WHERE id = ?', [JSON.stringify(permissions || []), id])
+  const perms = sanitizeStaffPermissions(admin.role, permissions)
+  await execute('UPDATE admin_users SET permissions = ? WHERE id = ?', [JSON.stringify(perms), id])
   return findStaffRowById(id)
 }
 

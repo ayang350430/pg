@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
   id BIGINT PRIMARY KEY,
   username VARCHAR(64) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
-  role ENUM('admin', 'agent') NOT NULL DEFAULT 'agent',
+  role ENUM('admin', 'agent', 'cs', 'developer') NOT NULL DEFAULT 'agent',
   permissions JSON NOT NULL,
   enabled TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

@@ -23,12 +23,16 @@ const ADMIN_PATH_MAP = {
   team: '/admin/team',
   support: '/admin/support',
   support_chat: '/admin/support-chat',
+  logs: '/admin/logs',
   permissions: '/admin/permissions',
 }
 
 function adminHomePath(adminStore) {
   if (adminStore.admin?.role === 'cs' && adminStore.hasModule('support_chat')) {
     return '/admin/support-chat'
+  }
+  if (adminStore.admin?.role === 'developer' && adminStore.hasModule('logs')) {
+    return '/admin/logs'
   }
   if (adminStore.admin?.role === 'agent' && adminStore.hasModule('team')) {
     return '/admin/team'
@@ -108,6 +112,7 @@ const routes = [
       { path: 'team', name: 'AdminTeam', component: () => import('@/views/admin/AdminTeam.vue'), meta: { adminModule: 'team' } },
       { path: 'support', name: 'AdminSupport', component: () => import('@/views/admin/AdminSupport.vue'), meta: { adminModule: 'support' } },
       { path: 'support-chat', name: 'AdminSupportChat', component: () => import('@/views/admin/AdminSupportChat.vue'), meta: { adminModule: 'support_chat' } },
+      { path: 'logs', name: 'AdminLogs', component: () => import('@/views/admin/AdminLogs.vue'), meta: { adminModule: 'logs' } },
       { path: 'permissions', name: 'AdminPermissions', component: () => import('@/views/admin/AdminPermissions.vue'), meta: { adminModule: 'permissions' } },
     ],
   },

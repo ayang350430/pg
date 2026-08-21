@@ -7,6 +7,7 @@ import { useLocaleConfigStore } from '@/stores/localeConfig'
 import { useSupportStore } from '@/stores/supportConfig'
 import { pingPresenceNow } from '@/composables/usePresence'
 import { startWalletPolling, stopWalletPolling, restartWalletPolling } from '@/composables/useWalletPolling'
+import { useDepositResult } from '@/composables/useDepositResult'
 import BottomNav from '@/components/BottomNav.vue'
 import SupportFloat from '@/components/SupportFloat.vue'
 import SupportChooser from '@/components/SupportChooser.vue'
@@ -21,6 +22,7 @@ const wallet = useWalletStore()
 const gameCurrency = useGameCurrencyStore()
 const localeConfig = useLocaleConfigStore()
 const supportConfig = useSupportStore()
+const { startIfPending } = useDepositResult()
 
 const hideTabbar = computed(() => {
   if (['GamePlay', 'Frame', 'SlotsLobby'].includes(route.name)) return true
@@ -45,12 +47,18 @@ onMounted(async () => {
       await wallet.fetchBalance()
       startWalletPolling()
       pingPresenceNow()
+      startIfPending()
     } catch {
       /* 401/封禁由 axios 拦截器统一处理 */
     }
   }
   document.addEventListener('visibilitychange', onVisibilityChange)
+  window.addEventListener('pageshow', onPageShow)
 })
+
+function onPageShow() {
+  if (auth.isLoggedIn) startIfPending()
+}
 
 function onVisibilityChange() {
   if (document.visibilityState === 'visible') {
@@ -60,6 +68,7 @@ function onVisibilityChange() {
     if (auth.isLoggedIn) {
       auth.ensureSession().catch(() => {})
       wallet.fetchBalance(false).catch(() => {})
+      startIfPending()
     }
   }
 }
@@ -87,6 +96,7 @@ watch(
 
 onUnmounted(() => {
   document.removeEventListener('visibilitychange', onVisibilityChange)
+  window.removeEventListener('pageshow', onPageShow)
   stopWalletPolling()
 })
 </script>

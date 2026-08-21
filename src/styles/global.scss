@@ -228,6 +228,11 @@ input[type='radio'] {
   z-index: 9999;
   font-size: 14px;
   animation: fadeIn 0.3s;
+
+  &--err {
+    border-color: #dc2626;
+    color: #dc2626;
+  }
 }
 
 @keyframes fadeIn {

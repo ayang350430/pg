@@ -12,6 +12,7 @@ export const ADMIN_MODULES = {
   SUPPORT: 'support',
   SUPPORT_CHAT: 'support_chat',
   PERMISSIONS: 'permissions',
+  LOGS: 'logs',
   TEAM: 'team',
   DASHBOARD: 'dashboard',
 }
@@ -31,6 +32,7 @@ export const ADMIN_MODULE_LIST = [
   { key: ADMIN_MODULES.USERS, label: '前台用户' },
   { key: ADMIN_MODULES.SUPPORT, label: '客服配置' },
   { key: ADMIN_MODULES.SUPPORT_CHAT, label: '在线客服' },
+  { key: ADMIN_MODULES.LOGS, label: '日志管理' },
   { key: ADMIN_MODULES.PERMISSIONS, label: '账号权限' },
 ]
 
@@ -38,19 +40,34 @@ export const ADMIN_ROLES = {
   ADMIN: 'admin',
   AGENT: 'agent',
   CS: 'cs',
+  DEVELOPER: 'developer',
+}
+
+const STAFF_CREATE_ROLES = [ADMIN_ROLES.AGENT, ADMIN_ROLES.CS, ADMIN_ROLES.DEVELOPER]
+
+export function isCreatableStaffRole(role) {
+  return STAFF_CREATE_ROLES.includes(role)
 }
 
 export function allModuleKeys() {
   return ADMIN_MODULE_LIST.map((m) => m.key)
 }
 
-export function modulesForRole(role, permissions = []) {
+function assignableKeysForRole(role) {
   if (role === ADMIN_ROLES.ADMIN) return allModuleKeys()
-  // 客服身份：只能看在线客服工作台
   if (role === ADMIN_ROLES.CS) return [ADMIN_MODULES.SUPPORT_CHAT]
-  return permissions.filter(
-    (k) => allModuleKeys().includes(k)
-      && k !== ADMIN_MODULES.PERMISSIONS
-      && k !== ADMIN_MODULES.SUPPORT_CHAT,
-  )
+  const deny = new Set([ADMIN_MODULES.PERMISSIONS, ADMIN_MODULES.SUPPORT_CHAT])
+  if (role !== ADMIN_ROLES.DEVELOPER) deny.add(ADMIN_MODULES.LOGS)
+  return allModuleKeys().filter((k) => !deny.has(k))
+}
+
+export function sanitizeStaffPermissions(role, permissions = []) {
+  if (role === ADMIN_ROLES.ADMIN) return allModuleKeys()
+  if (role === ADMIN_ROLES.CS) return [ADMIN_MODULES.SUPPORT_CHAT]
+  const allow = new Set(assignableKeysForRole(role))
+  return (permissions || []).filter((k) => allow.has(k))
+}
+
+export function modulesForRole(role, permissions = []) {
+  return sanitizeStaffPermissions(role, permissions)
 }

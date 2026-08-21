@@ -38,9 +38,18 @@ html.dark {
   --el-pagination-bg-color: transparent;
   --el-pagination-button-bg-color: var(--adm-card, #161b24);
   --el-pagination-hover-color: var(--el-color-primary);
+  --el-pagination-button-width: 30px;
+  --el-pagination-button-height: 30px;
+  --el-pagination-font-size: 13px;
+  display: flex;
+  align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  row-gap: 8px;
+  gap: 6px 8px;
+  row-gap: 6px;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
   pointer-events: auto;
 }
 
@@ -48,6 +57,82 @@ html.dark {
 .admin-shell .el-pagination button {
   cursor: pointer;
   pointer-events: auto;
+}
+
+.admin-shell .el-pagination .el-pager li,
+.admin-shell .el-pagination.is-background .el-pager li,
+.admin-shell .el-pagination.is-background .btn-prev,
+.admin-shell .el-pagination.is-background .btn-next {
+  min-width: 30px;
+  height: 30px;
+  line-height: 30px;
+  border-radius: 8px;
+  margin: 0 2px;
+}
+
+.admin-shell .el-pagination__total,
+.admin-shell .el-pagination__jump {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  margin: 0;
+  color: var(--adm-text-3, #6b7385);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.admin-shell .el-pagination__sizes {
+  margin: 0 4px 0 0;
+  height: 30px;
+}
+
+.admin-shell .el-pagination .el-select {
+  width: 108px;
+  height: 30px;
+}
+
+.admin-shell .el-pagination .el-select__wrapper {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 30px;
+  background: var(--adm-input-bg, #f7f5f1);
+  box-shadow: 0 0 0 1px var(--adm-card-border, rgba(28, 25, 20, 0.12)) inset !important;
+}
+
+.admin-shell .el-pagination .el-select__wrapper.is-hovering,
+.admin-shell .el-pagination .el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px rgba(212, 160, 23, 0.45) inset !important;
+}
+
+.admin-shell .el-pagination .el-select__placeholder,
+.admin-shell .el-pagination .el-select__selected-item {
+  line-height: 30px;
+}
+
+.admin-shell .el-pagination .el-pagination__editor.el-input {
+  width: 44px;
+  margin: 0 6px;
+}
+
+.admin-shell .el-pagination .el-pagination__editor .el-input__wrapper {
+  padding: 0 6px;
+  min-height: 30px;
+  height: 30px;
+  box-shadow: 0 0 0 1px var(--adm-card-border, rgba(28, 25, 20, 0.12)) inset;
+}
+
+.admin-shell .el-pagination .el-input__inner,
+.admin-shell .el-pagination input {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 4px !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  font-size: 12px;
+  text-align: center;
 }
 
 .admin-shell--dark .el-pagination.is-background .el-pager li:not(.is-active),
@@ -62,6 +147,10 @@ html.dark {
 .admin-shell--light .el-pagination.is-background .btn-next {
   background-color: #f3f4f6;
   color: #4b5563;
+}
+
+.admin-shell--light .el-pagination .el-select__wrapper {
+  background: #f3f4f6;
 }
 
 .admin-shell .el-date-editor {

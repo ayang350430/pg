@@ -32,13 +32,27 @@ const moduleLabels = {
   support_chat: '在线客服',
   payment: '收款配置',
   home_announcement: '首页公告',
+  logs: '日志管理',
 }
 
-const agentModules = computed(() => modules.value.filter((m) => m.key !== 'support_chat'))
+const createModules = computed(() => modulesForAssign(form.value.role))
+
+function modulesForAssign(role) {
+  return modules.value.filter((m) => {
+    if (m.key === 'permissions' || m.key === 'support_chat') return false
+    if (m.key === 'logs') return role === 'developer'
+    return true
+  })
+}
+
+function canAssignModules(role) {
+  return role === 'agent' || role === 'developer'
+}
 
 function roleText(role) {
   if (role === 'admin') return '管理员'
   if (role === 'cs') return '客服'
+  if (role === 'developer') return '开发人员'
   return '代理运营'
 }
 
@@ -103,6 +117,15 @@ function closePasswordModal() {
   passwordForm.value = { password: '', confirm: '' }
 }
 
+function onRoleChange() {
+  if (form.value.role === 'developer') {
+    if (!form.value.permissions.includes('logs')) form.value.permissions.push('logs')
+  } else if (form.value.role === 'agent') {
+    form.value.permissions = form.value.permissions.filter((k) => k !== 'logs')
+    if (!form.value.permissions.includes('team')) form.value.permissions.push('team')
+  }
+}
+
 async function createStaff() {
   const role = form.value.role || 'agent'
   const payload = {
@@ -114,7 +137,7 @@ async function createStaff() {
   }
   await adminApi.permissions.createStaff(payload)
   form.value = { username: '', password: '', role: 'agent', permissions: ['team'], linkedUserIds: '' }
-  msg.value = role === 'cs' ? '客服账号已创建' : '账号已创建'
+  msg.value = role === 'cs' ? '客服账号已创建' : role === 'developer' ? '开发人员账号已创建' : '账号已创建'
   await load()
 }
 
@@ -197,7 +220,7 @@ onMounted(load)
 <template>
   <div class="admin-page perm-page">
     <p class="admin-page__subtitle">
-      管理后台登录账号：创建代理运营 / 客服、分配模块权限、修改密码或停用账号
+      管理后台登录账号：创建代理运营 / 客服 / 开发人员、分配模块权限、修改密码或停用账号
     </p>
 
     <p v-if="msg" class="admin-page__msg perm-page__msg">{{ msg }}</p>
@@ -214,7 +237,7 @@ onMounted(load)
         </div>
         <div>
           <h3>新建后台账号</h3>
-          <p>可创建代理运营（按模块授权）或客服（仅在线客服工作台）</p>
+          <p>可创建代理运营、客服，或开发人员（可开通日志管理）</p>
         </div>
       </header>
 
@@ -231,14 +254,19 @@ onMounted(load)
           <span class="perm-create__role-label">身份</span>
           <div class="perm-create__role-opts" role="radiogroup" aria-label="账号身份">
             <label class="perm-create__role-opt" :class="{ active: form.role === 'agent' }">
-              <input v-model="form.role" type="radio" value="agent" />
+              <input v-model="form.role" type="radio" value="agent" @change="onRoleChange" />
               <strong>代理运营</strong>
               <small>按模块勾选权限，可绑定前台代理线</small>
             </label>
             <label class="perm-create__role-opt" :class="{ active: form.role === 'cs' }">
-              <input v-model="form.role" type="radio" value="cs" />
+              <input v-model="form.role" type="radio" value="cs" @change="onRoleChange" />
               <strong>客服（在线客服）</strong>
               <small>仅可进入在线客服工作台接待用户</small>
+            </label>
+            <label class="perm-create__role-opt" :class="{ active: form.role === 'developer' }">
+              <input v-model="form.role" type="radio" value="developer" @change="onRoleChange" />
+              <strong>开发人员</strong>
+              <small>可勾选日志管理及其他模块，不能管账号权限</small>
             </label>
           </div>
         </div>
@@ -253,10 +281,10 @@ onMounted(load)
         </label>
       </div>
 
-      <template v-if="form.role === 'agent'">
+      <template v-if="canAssignModules(form.role)">
         <p class="perm-create__label">初始模块权限</p>
         <div class="admin-page__perms perm-create__perms">
-          <label v-for="m in agentModules" :key="m.key">
+          <label v-for="m in createModules" :key="m.key">
             <input
               type="checkbox"
               :checked="form.permissions.includes(m.key)"
@@ -289,6 +317,7 @@ onMounted(load)
         :class="{
           'perm-card--admin': user.role === 'admin',
           'perm-card--cs': user.role === 'cs',
+          'perm-card--developer': user.role === 'developer',
           'perm-card--off': user.enabled === false,
           'perm-card--editing': editing === user.id,
         }"
@@ -299,6 +328,7 @@ onMounted(load)
             :class="{
               'perm-card__avatar--admin': user.role === 'admin',
               'perm-card__avatar--cs': user.role === 'cs',
+              'perm-card__avatar--developer': user.role === 'developer',
               'perm-card__avatar--off': user.enabled === false,
             }"
           >
@@ -360,10 +390,10 @@ onMounted(load)
               </div>
             </div>
 
-            <div v-if="editing === user.id && user.role === 'agent'" class="perm-edit card">
+            <div v-if="editing === user.id && canAssignModules(user.role)" class="perm-edit card">
               <p class="perm-edit__title">调整模块权限</p>
               <div class="admin-page__perms">
-                <label v-for="m in agentModules" :key="m.key">
+                <label v-for="m in modulesForAssign(user.role)" :key="m.key">
                   <input
                     type="checkbox"
                     :checked="form.permissions.includes(m.key)"
@@ -382,14 +412,14 @@ onMounted(load)
           </div>
         </div>
 
-        <footer v-if="user.role === 'agent' || user.role === 'cs'" class="perm-card__foot">
+        <footer v-if="user.role === 'agent' || user.role === 'cs' || user.role === 'developer'" class="perm-card__foot">
           <div class="perm-actions">
             <button class="perm-action" type="button" @click="openPasswordModal(user)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
               改密码
             </button>
             <button
-              v-if="user.role === 'agent'"
+              v-if="canAssignModules(user.role)"
               class="perm-action"
               :class="{ 'perm-action--active': editing === user.id }"
               type="button"
@@ -519,10 +549,10 @@ onMounted(load)
 
   &__role-opts {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 10px;
 
-    @media (max-width: 720px) {
+    @media (max-width: 900px) {
       grid-template-columns: 1fr;
     }
   }

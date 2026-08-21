@@ -144,10 +144,16 @@ export const adminApi = {
     close: (id) => req('POST', `/support-chat/sessions/${id}/close`),
     snapshot: (id) => req('GET', `/support-chat/sessions/${id}/snapshot`),
   },
+  logs: {
+    list: (params) => req('GET', '/logs', null, { params }),
+    clear: () => req('POST', '/logs/clear'),
+  },
   payment: {
     get: () => req('GET', '/payment'),
     save: (body) => req('PUT', '/payment', body),
     uploadQrcode: (kind, dataUrl) => req('POST', '/payment/upload-qrcode', { kind, dataUrl }),
+    generateRsaKeys: (force = true) => req('POST', '/payment/rsa-keys', { force }),
+    testRsaSign: () => req('POST', '/payment/rsa-test'),
   },
   gameCurrency: {
     get: () => req('GET', '/game-currency'),

@@ -165,42 +165,46 @@ onMounted(load)
     <p class="text-muted admin-page__summary">共 {{ total }} 条记录 · 第 {{ page }} / {{ totalPages }} 页</p>
 
     <div class="admin-page__table card admin-page__table--withdraw">
-      <div class="admin-page__thead">
-        <span>用户</span>
-        <span>金额 (USDT)</span>
-        <span>出款</span>
-        <span>Web3 地址</span>
-        <span>状态</span>
-        <span>时间</span>
-        <span>操作</span>
-      </div>
-      <div v-if="!orders.length" class="admin-page__empty">{{ emptyText }}</div>
-      <div v-for="o in orders" :key="o.id" class="admin-page__row">
-        <span>
-          <button type="button" class="admin-page__link" @click="openUserHistory(o.userId)">
-            {{ o.username || `#${o.userId}` }}
-          </button>
-        </span>
-        <span>
-          <strong>{{ o.amountBrl?.toFixed(2) }} USDT</strong>
-          <small v-if="o.feeBrl">手续费 {{ o.feeBrl?.toFixed(2) }} USDT</small>
-        </span>
-        <span class="text-gold">{{ o.payAmount }} {{ o.payCurrency }}</span>
-        <span><code>{{ o.toAddress }}</code></span>
-        <span><span class="adm-status" :class="`adm-status--${o.status}`">{{ statusLabel[o.status] || o.status }}</span></span>
-        <span>{{ formatTime(o.createdAt) }}</span>
-        <span class="admin-page__row-actions">
-          <template v-if="o.status === 'pending'">
-            <button type="button" class="btn btn--primary btn--sm" @click="startApprove(o.id)">同意</button>
-            <button type="button" class="btn btn--danger btn--sm" @click="rejectOrder(o.id)">拒绝</button>
-          </template>
-          <small v-else-if="o.txHash" class="text-muted">{{ o.txHash.slice(0, 16) }}…</small>
-        </span>
+      <div class="admin-page__table-scroll">
+        <div class="admin-page__thead">
+          <span>用户</span>
+          <span>金额 (USDT)</span>
+          <span>出款</span>
+          <span>Web3 地址</span>
+          <span>状态</span>
+          <span>时间</span>
+          <span>操作</span>
+        </div>
+        <div v-if="!orders.length" class="admin-page__empty">{{ emptyText }}</div>
+        <div v-for="o in orders" :key="o.id" class="admin-page__row">
+          <span>
+            <button type="button" class="admin-page__link" @click="openUserHistory(o.userId)">
+              {{ o.username || `#${o.userId}` }}
+            </button>
+          </span>
+          <span>
+            <strong>{{ o.amountBrl?.toFixed(2) }} USDT</strong>
+            <small v-if="o.feeBrl">手续费 {{ o.feeBrl?.toFixed(2) }} USDT</small>
+          </span>
+          <span class="text-gold">{{ o.payAmount }} {{ o.payCurrency }}</span>
+          <span><code>{{ o.toAddress }}</code></span>
+          <span><span class="adm-status" :class="`adm-status--${o.status}`">{{ statusLabel[o.status] || o.status }}</span></span>
+          <span>{{ formatTime(o.createdAt) }}</span>
+          <span class="admin-page__row-actions">
+            <template v-if="o.status === 'pending'">
+              <button type="button" class="btn btn--primary btn--sm" @click="startApprove(o.id)">同意</button>
+              <button type="button" class="btn btn--danger btn--sm" @click="rejectOrder(o.id)">拒绝</button>
+            </template>
+            <small v-else-if="o.txHash" class="text-muted">{{ o.txHash.slice(0, 16) }}…</small>
+          </span>
+        </div>
       </div>
       <div class="admin-page__pager">
         <ElPagination
           background
+          small
           layout="total, sizes, prev, pager, next, jumper"
+          :pager-count="7"
           :total="total"
           v-model:current-page="page"
           v-model:page-size="pageSize"

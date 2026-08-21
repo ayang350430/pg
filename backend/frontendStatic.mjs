@@ -5,6 +5,7 @@ import express from 'express'
 import { config } from './config.mjs'
 import { resolvePublicSiteUrl } from './utils/publicSiteUrl.mjs'
 import { injectSocialMetaHtml } from './utils/socialMeta.mjs'
+import { getLocaleConfig } from './services/localeSettings.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PROJECT_ROOT = path.resolve(__dirname, '..')
@@ -77,7 +78,22 @@ export function mountFrontend(app) {
 
   mountLegacyHomeImages(app, distDir)
 
-  function sendIndexHtml(req, res, next) {
+  let localeCache = { at: 0, defaultLocale: 'zh-CN' }
+  async function resolveShareLocale() {
+    const now = Date.now()
+    if (now - localeCache.at < 15000 && localeCache.defaultLocale) {
+      return localeCache.defaultLocale
+    }
+    try {
+      const cfg = await getLocaleConfig()
+      localeCache = { at: now, defaultLocale: cfg.defaultLocale || 'zh-CN' }
+    } catch {
+      /* keep last known */
+    }
+    return localeCache.defaultLocale
+  }
+
+  async function sendIndexHtml(req, res, next) {
     try {
       let html = fs.readFileSync(indexFile, 'utf8')
       const siteUrl = resolvePublicSiteUrl(req, config.publicSiteUrl)
@@ -95,10 +111,12 @@ export function mountFrontend(app) {
         )
       }
       const inviteCode = String(req.query?.code || '').trim()
+      const locale = await resolveShareLocale()
       html = injectSocialMetaHtml(html, {
         siteUrl,
         path: req.originalUrl || req.url || '/',
         inviteCode,
+        locale,
       })
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
       res.setHeader('Cache-Control', 'no-cache')
@@ -116,7 +134,7 @@ export function mountFrontend(app) {
     if (/^\/(images|static|assets|uploads|downloads)\//.test(req.path)) {
       return res.status(404).end()
     }
-    sendIndexHtml(req, res, next)
+    sendIndexHtml(req, res, next).catch(next)
   })
 
   const homeImgDir = path.join(distDir, 'images', 'home')

@@ -35,6 +35,8 @@ import {
   getPaymentSettings,
   savePaymentSettings,
   toAdminPaymentSettings,
+  ensureMerchantRsaKeys,
+  testMerchantRsaSign,
 } from '../../services/paymentSettings.mjs'
 import {
   getGameCurrencySettings,
@@ -63,6 +65,7 @@ import {
   toAdminHomeAnnouncement,
 } from '../../services/homeAnnouncement.mjs'
 import { ADMIN_MODULE_LIST } from '../../constants/adminModules.mjs'
+import { listConsoleLogs, consoleLogMeta, clearConsoleLogs } from '../../services/adminLog.mjs'
 import { saveBannerUpload, saveActivityUpload, savePaymentQrUpload } from '../../services/uploads.mjs'
 import { getAdminTeam, searchTeamRoots, listAdminTeamDeposits } from '../../services/admin/teamAdmin.mjs'
 import { getAdminDashboard } from '../../services/admin/dashboardAdmin.mjs'
@@ -404,6 +407,19 @@ paymentRouter.post('/upload-qrcode', wrap(async (req, res) => {
   const result = await savePaymentQrUpload(req.body?.dataUrl, kind)
   res.json(ok({ ...result, kind }))
 }))
+paymentRouter.post('/rsa-keys', wrap(async (req, res) => {
+  const force = req.body?.force !== false
+  const saved = await ensureMerchantRsaKeys({ force })
+  res.json(ok({
+    rotated: force,
+    merchantPublicKey: saved.cny.merchant.merchantPublicKey || '',
+    settings: toAdminPaymentSettings(saved),
+  }))
+}))
+paymentRouter.post('/rsa-test', wrap(async (_req, res) => {
+  const result = await testMerchantRsaSign()
+  res.json(ok(result))
+}))
 router.use('/payment', paymentRouter)
 
 const gameCurrencyRouter = Router()
@@ -601,5 +617,22 @@ permRouter.delete('/staff/:id', async (req, res) => {
   res.json(ok({}))
 })
 router.use('/permissions', permRouter)
+
+// --- logs (admin only) ---
+const logsRouter = Router()
+logsRouter.use(adminAuth, requireModule(ADMIN_MODULES.LOGS))
+logsRouter.get('/', wrap(async (req, res) => {
+  const items = listConsoleLogs({
+    level: req.query?.level,
+    q: req.query?.q,
+    limit: req.query?.limit,
+  })
+  res.json(ok({ items, ...consoleLogMeta() }))
+}))
+logsRouter.post('/clear', wrap(async (_req, res) => {
+  clearConsoleLogs()
+  res.json(ok({ cleared: true }))
+}))
+router.use('/logs', logsRouter)
 
 export default router

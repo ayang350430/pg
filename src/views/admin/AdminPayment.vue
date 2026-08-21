@@ -18,14 +18,34 @@ const form = ref({
       enabled: false,
       provider: 'GlobalPay',
       apiUrl: 'https://api.globalpayqs.com',
-      merchantId: '2100',
-      secretKey: 'RxddxDRFmAMbMuvDDcACxdvAffvItNeh',
+      merchantId: '220260806070001',
+      secretKey: 'KQ0ESP8ETYEABGS81G6WSEIO7PTWYPKM',
+      privateKey: '',
+      merchantPublicKey: '',
+      platformPublicKey: '',
+      methodCode: '',
+      methods: [
+        { code: 'ApplePay', label: 'ApplePay', enabled: true, currency: 'USD' },
+        { code: 'GooglePay', label: 'GooglePay', enabled: true, currency: 'USD' },
+        { code: 'PayPal', label: 'PayPal', enabled: true, currency: 'USD' },
+        { code: 'Venmo', label: 'Venmo', enabled: true, currency: 'USD' },
+        { code: 'Cash', label: 'Cash', enabled: true, currency: 'USD' },
+      ],
+      payCurrency: 'USD',
       note: '请按页面完成支付，到账后自动入账',
     },
   },
 })
+const PAY_CURRENCY_OPTIONS = [
+  { value: 'USD', label: 'USD' },
+  { value: 'CNY', label: 'CNY' },
+  { value: 'HKD', label: 'HKD' },
+  { value: 'BRL', label: 'BRL' },
+]
 const msg = ref('')
 const msgTone = ref('ok')
+const generatingKeys = ref(false)
+const testingSign = ref(false)
 const uploading = ref('')
 const gameCurrencyForm = ref({
   defaultCurrency: 'USD',
@@ -45,14 +65,21 @@ const cnyLine = computed(() => gameCurrencyForm.value.lines?.find((l) => l.code 
 const qrcodeEnabled = computed(() => form.value.cny.qrcode.enabled !== false)
 const merchantEnabled = computed(() => form.value.cny.merchant.enabled === true)
 const merchantIdReady = computed(() => String(form.value.cny.merchant.merchantId || '').trim().length > 0)
-const merchantKeyReady = computed(() => String(form.value.cny.merchant.secretKey || '').trim().length > 0)
+const merchantSecretReady = computed(() => String(form.value.cny.merchant.secretKey || '').trim().length > 0)
+const merchantKeyReady = computed(() => String(form.value.cny.merchant.privateKey || '').trim().length > 0)
 const merchantApiReady = computed(() => String(form.value.cny.merchant.apiUrl || '').trim().length > 0)
+const merchantMethodReady = computed(() => {
+  const methods = form.value.cny.merchant.methods || []
+  return methods.some((item) => item.enabled !== false && String(item.code || '').trim())
+})
+const merchantPubReady = computed(() => String(form.value.cny.merchant.platformPublicKey || '').trim().length > 0)
+const merchantAppPubReady = computed(() => String(form.value.cny.merchant.merchantPublicKey || '').trim().length > 0)
 
-const merchantReady = computed(() => merchantEnabled.value && merchantIdReady.value && merchantKeyReady.value)
+const merchantReady = computed(() => merchantEnabled.value && merchantIdReady.value && merchantKeyReady.value && merchantMethodReady.value)
 
 const merchantStatus = computed(() => {
   if (!merchantEnabled.value) return { tone: 'muted', label: '未启用' }
-  if (!merchantIdReady.value || !merchantKeyReady.value) return { tone: 'warn', label: '待完善' }
+  if (!merchantIdReady.value || !merchantKeyReady.value || !merchantMethodReady.value) return { tone: 'warn', label: '待完善' }
   return { tone: 'ok', label: '已开放（自动到账）' }
 })
 
@@ -72,12 +99,73 @@ function onCnyModeChange() {
 
 function fillMerchantDefaults(merchant = {}) {
   const next = merchant && typeof merchant === 'object' ? merchant : {}
+  const oldId = String(next.merchantId || '').trim()
+  const oldKey = String(next.secretKey || '').trim()
   if (!next.provider) next.provider = 'GlobalPay'
   if (!next.apiUrl) next.apiUrl = 'https://api.globalpayqs.com'
-  if (!String(next.merchantId || '').trim()) next.merchantId = '2100'
-  if (!String(next.secretKey || '').trim()) next.secretKey = 'RxddxDRFmAMbMuvDDcACxdvAffvItNeh'
+  if (!oldId || oldId === '2100' || oldId === 'KQ0ESP8ETYEABGS81G6WSEIO7PTWYPKM') {
+    next.merchantId = '220260806070001'
+  }
+  if (!oldKey || oldKey === 'RxddxDRFmAMbMuvDDcACxdvAffvItNeh' || oldKey === next.merchantId) {
+    next.secretKey = 'KQ0ESP8ETYEABGS81G6WSEIO7PTWYPKM'
+  }
+  if (next.privateKey == null) next.privateKey = ''
+  if (next.merchantPublicKey == null) next.merchantPublicKey = ''
+  if (next.platformPublicKey == null) next.platformPublicKey = ''
+  if (next.methodCode == null) next.methodCode = ''
+  const fallbackCurrency = String(next.payCurrency || 'USD').trim().toUpperCase() || 'USD'
+  if (!Array.isArray(next.methods) || !next.methods.length) {
+    next.methods = [
+      { code: 'ApplePay', label: 'ApplePay', enabled: true, currency: fallbackCurrency },
+      { code: 'GooglePay', label: 'GooglePay', enabled: true, currency: fallbackCurrency },
+      { code: 'PayPal', label: 'PayPal', enabled: true, currency: fallbackCurrency },
+      { code: 'Venmo', label: 'Venmo', enabled: true, currency: fallbackCurrency },
+      { code: 'Cash', label: 'Cash', enabled: true, currency: fallbackCurrency },
+    ]
+    if (/^USD$/i.test(String(next.methodCode || '').trim())) next.methodCode = 'ApplePay'
+  } else {
+    next.methods = next.methods.map((item) => ({
+      ...item,
+      currency: String(item.currency || fallbackCurrency).toUpperCase(),
+    }))
+  }
+  if (!next.payCurrency) next.payCurrency = fallbackCurrency
   if (!String(next.note || '').trim()) next.note = '请按页面完成支付，到账后自动入账'
   return next
+}
+
+function addPayMethod() {
+  if (!Array.isArray(form.value.cny.merchant.methods)) form.value.cny.merchant.methods = []
+  form.value.cny.merchant.methods.push({
+    code: '',
+    label: '',
+    enabled: true,
+    currency: form.value.cny.merchant.payCurrency || 'USD',
+  })
+}
+
+function removePayMethod(index) {
+  form.value.cny.merchant.methods.splice(index, 1)
+}
+
+function applyPayCurrencyToMethods() {
+  const currency = form.value.cny.merchant.payCurrency || 'USD'
+  for (const item of form.value.cny.merchant.methods || []) {
+    item.currency = currency
+  }
+}
+
+function fillUsdPayMethods() {
+  const currency = form.value.cny.merchant.payCurrency || 'USD'
+  form.value.cny.merchant.methods = [
+    { code: 'ApplePay', label: 'ApplePay', enabled: true, currency },
+    { code: 'GooglePay', label: 'GooglePay', enabled: true, currency },
+    { code: 'PayPal', label: 'PayPal', enabled: true, currency },
+    { code: 'Venmo', label: 'Venmo', enabled: true, currency },
+    { code: 'Cash', label: 'Cash', enabled: true, currency },
+  ]
+  form.value.cny.merchant.methodCode = 'ApplePay'
+  setMsg(`已填入上游通道，币种 ${currency}。可在每条通道单独改币种`, 'ok')
 }
 
 function onQrcodeEnabledChange() {
@@ -225,6 +313,58 @@ async function uploadQr(kind, event) {
     alert(e.message || '上传失败')
   } finally {
     uploading.value = ''
+  }
+}
+
+async function generateMerchantKeys() {
+  if (!window.confirm('会覆盖当前私钥。新公钥必须先粘贴到 GlobalPay 商户后台并保存，否则上游会一直报签名验证失败。确定继续？')) {
+    return
+  }
+  generatingKeys.value = true
+  try {
+    const res = await adminApi.payment.generateRsaKeys(true)
+    if (res.data?.settings) {
+      form.value = res.data.settings
+      fillMerchantDefaults(form.value.cny.merchant)
+    } else if (res.data?.merchantPublicKey) {
+      form.value.cny.merchant.merchantPublicKey = res.data.merchantPublicKey
+    }
+    setMsg('私钥已写入。请先复制应用公钥到 GlobalPay 保存，再点「测试上游签名」。', 'ok')
+  } catch (e) {
+    setMsg(e.message || '生成密钥失败', 'warn')
+  } finally {
+    generatingKeys.value = false
+  }
+}
+
+async function testMerchantSign() {
+  testingSign.value = true
+  try {
+    const res = await adminApi.payment.testRsaSign()
+    const data = res.data || {}
+    if (data.ok) {
+      setMsg(`上游签名已通过（${data.code} ${data.msg || ''}）`, 'ok')
+    } else {
+      setMsg(data.hint || data.msg || '上游签名失败', 'warn')
+    }
+  } catch (e) {
+    setMsg(e.message || '测试签名失败', 'warn')
+  } finally {
+    testingSign.value = false
+  }
+}
+
+async function copyMerchantPublicKey() {
+  const text = String(form.value.cny.merchant.merchantPublicKey || '').trim()
+  if (!text) {
+    setMsg('还没有应用公钥，请先生成密钥', 'warn')
+    return
+  }
+  try {
+    await navigator.clipboard.writeText(text)
+    setMsg('应用公钥已复制', 'ok')
+  } catch {
+    setMsg('复制失败，请手动选中公钥', 'warn')
   }
 }
 
@@ -452,7 +592,7 @@ onMounted(async () => {
           <div class="pay-hub__merchant-head">
             <div>
               <p class="pay-hub__section-title pay-hub__section-title--inline">商户通道</p>
-              <p class="pay-hub__meta">GlobalPay 代收：填写商户号与密钥后，用户可跳转收银台付款并自动入账</p>
+              <p class="pay-hub__meta">GlobalPay 开放平台代收：商户号、密钥、RSA 私钥均可后台修改，付款成功后自动入账</p>
             </div>
             <span class="pay-hub__status" :class="`pay-hub__status--${merchantStatus.tone}`">
               {{ merchantStatus.label }}
@@ -461,8 +601,8 @@ onMounted(async () => {
 
           <div class="pay-hub__hint pay-hub__hint--info">
             开启后前台会出现「商户通道」。微信 / 支付宝可在「扫码收款」用总开关一并隐藏。
-            支付成功由通道回调自动加分，无需人工确认。
-            接入期通道不返回真实收银台，会给出谷歌/百度测试链接；需 GlobalPay 运营上线商户后才会跳转正式付款页。
+            新接口按 RSA2 签名（POST form-urlencoded）。商户号即 AppId，可随时在后台改。还需填写支付方式 methodCode、RSA 私钥和平台公钥。
+            接入期通道可能不返回真实收银台，上线前需运营开通商户。
           </div>
 
           <label class="pay-hub__lock pay-hub__lock--block">
@@ -476,16 +616,97 @@ onMounted(async () => {
               <input v-model="form.cny.merchant.provider" type="text" placeholder="如：GlobalPay" />
             </label>
             <label class="pay-hub__field">
-              <span>商户号 <em class="pay-hub__required">必填</em></span>
-              <input v-model="form.cny.merchant.merchantId" type="text" placeholder="测试账号 2100" />
+              <span>商户号（AppId） <em class="pay-hub__required">必填</em></span>
+              <input v-model="form.cny.merchant.merchantId" type="text" placeholder="220260806070001" autocomplete="off" />
+            </label>
+            <label class="pay-hub__field">
+              <span>商户密钥 <em class="pay-hub__required">必填</em></span>
+              <input v-model="form.cny.merchant.secretKey" type="text" placeholder="可随时修改" autocomplete="off" />
+            </label>
+            <label class="pay-hub__field pay-hub__field--full">
+              <span>支付方式 methodCode <em class="pay-hub__required">必填</em></span>
+              <p class="pay-hub__meta">与上游商户后台一致，不要把 USD 填进 methodCode。每条通道单独选收款币种，前台充值金额会按该币种自动换算。</p>
+              <div class="pay-hub__methods">
+                <div class="pay-hub__method-head">
+                  <span>开</span>
+                  <span>methodCode</span>
+                  <span>前台名称</span>
+                  <span>币种</span>
+                  <span></span>
+                </div>
+                <div
+                  v-for="(item, idx) in form.cny.merchant.methods"
+                  :key="idx"
+                  class="pay-hub__method-row"
+                >
+                  <label class="pay-hub__lock">
+                    <input v-model="item.enabled" type="checkbox" />
+                    <span>开</span>
+                  </label>
+                  <input v-model="item.code" type="text" placeholder="methodCode" autocomplete="off" />
+                  <input v-model="item.label" type="text" placeholder="前台名称" autocomplete="off" />
+                  <select v-model="item.currency">
+                    <option v-for="opt in PAY_CURRENCY_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+                  </select>
+                  <button type="button" class="pay-hub__method-del" @click="removePayMethod(idx)">删除</button>
+                </div>
+                <div class="pay-hub__method-actions">
+                  <button type="button" class="pay-hub__ghost-btn" @click="addPayMethod">添加支付方式</button>
+                  <button type="button" class="pay-hub__ghost-btn" @click="fillUsdPayMethods">填入上游通道</button>
+                </div>
+              </div>
+            </label>
+            <label class="pay-hub__field">
+              <span>默认下单币种</span>
+              <select v-model="form.cny.merchant.payCurrency" @change="applyPayCurrencyToMethods">
+                <option v-for="opt in PAY_CURRENCY_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+              </select>
+              <p class="pay-hub__meta">改这里会同步到下面全部通道，也可再单独改某一条</p>
             </label>
             <label class="pay-hub__field pay-hub__field--full">
               <span>API 地址</span>
               <input v-model="form.cny.merchant.apiUrl" type="text" placeholder="https://api.globalpayqs.com" />
             </label>
             <label class="pay-hub__field pay-hub__field--full">
-              <span>商户密钥 <em class="pay-hub__required">必填</em></span>
-              <input v-model="form.cny.merchant.secretKey" type="text" placeholder="可随时修改" autocomplete="off" />
+              <span>RSA 私钥（PKCS8） <em class="pay-hub__required">必填</em></span>
+              <textarea
+                v-model="form.cny.merchant.privateKey"
+                rows="5"
+                placeholder="-----BEGIN PRIVATE KEY-----"
+                autocomplete="off"
+              />
+              <p class="pay-hub__meta">
+                私钥只在本站签名。GlobalPay 验签用的是他们后台登记的「应用公钥」。本地生成新私钥后，必须把对应公钥贴进 GlobalPay 并保存，否则会一直返回 400401 签名验证失败。不要用换钥来修回调验签（回调用的是下面的平台公钥）。
+              </p>
+              <div class="pay-hub__method-actions">
+                <button type="button" class="pay-hub__ghost-btn" :disabled="testingSign" @click="testMerchantSign">
+                  {{ testingSign ? '正在测试…' : '测试上游签名' }}
+                </button>
+                <button type="button" class="pay-hub__ghost-btn" :disabled="generatingKeys" @click="generateMerchantKeys">
+                  {{ generatingKeys ? '正在生成…' : '重新生成私钥（需同步公钥到上游）' }}
+                </button>
+              </div>
+            </label>
+            <label class="pay-hub__field pay-hub__field--full">
+              <span>应用公钥（交给对接人员）</span>
+              <textarea
+                v-model="form.cny.merchant.merchantPublicKey"
+                rows="4"
+                readonly
+                placeholder="生成私钥后自动填入，必须整段复制到 GlobalPay 商户后台的应用公钥"
+              />
+              <div class="pay-hub__method-actions">
+                <button type="button" class="pay-hub__ghost-btn" @click="copyMerchantPublicKey">复制应用公钥</button>
+              </div>
+            </label>
+            <label class="pay-hub__field pay-hub__field--full">
+              <span>平台公钥（回调验签）</span>
+              <textarea
+                v-model="form.cny.merchant.platformPublicKey"
+                rows="4"
+                placeholder="登录支付后台复制平台公钥，不填则无法自动回调入账（仍可用查询补单）"
+                autocomplete="off"
+              />
             </label>
             <label class="pay-hub__field pay-hub__field--full">
               <span>前台提示</span>
@@ -500,16 +721,21 @@ onMounted(async () => {
           <ul class="pay-hub__checklist">
             <li :class="{ 'is-done': merchantEnabled }">启用商户通道</li>
             <li :class="{ 'is-done': merchantIdReady }">填写商户号</li>
-            <li :class="{ 'is-done': merchantKeyReady }">填写商户密钥</li>
+            <li :class="{ 'is-done': merchantSecretReady }">填写商户密钥</li>
+            <li :class="{ 'is-done': merchantKeyReady }">填写 RSA 私钥</li>
+            <li :class="{ 'is-done': merchantAppPubReady }">复制应用公钥给对接</li>
+            <li :class="{ 'is-done': merchantMethodReady }">填写支付方式</li>
             <li :class="{ 'is-done': merchantApiReady }">填写 API 地址</li>
+            <li :class="{ 'is-done': merchantPubReady }">填写平台公钥</li>
           </ul>
 
           <p v-if="merchantEnabled && merchantReady" class="pay-hub__hint pay-hub__hint--ok">
             配置完整，保存后用户端即可选择商户通道付款。回调地址由系统自动使用站点域名
             <code>/api/wallet/deposit/notify/globalpay</code>
+            <template v-if="!merchantPubReady">；尚未填写平台公钥时，到账将依赖订单查询补单。</template>
           </p>
           <p v-else-if="merchantEnabled && !merchantReady" class="pay-hub__hint pay-hub__hint--warn">
-            已启用但商户号或密钥未填完整，保存将被拒绝。
+            已启用但商户号、RSA 私钥或支付方式未填完整，保存后前台仍无法下单。
           </p>
         </section>
       </section>
@@ -710,7 +936,8 @@ onMounted(async () => {
     }
 
     input,
-    select {
+    select,
+    textarea {
       width: 100%;
       padding: 9px 11px;
       border-radius: 10px;
@@ -718,6 +945,13 @@ onMounted(async () => {
       background: rgba(0, 0, 0, 0.18);
       color: var(--adm-text);
       font-size: 13px;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.45;
     }
   }
 
@@ -1047,6 +1281,54 @@ onMounted(async () => {
 
   &__field--full {
     grid-column: 1 / -1;
+  }
+
+  &__methods {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  &__method-head,
+  &__method-row {
+    display: grid;
+    grid-template-columns: auto minmax(90px, 1.2fr) minmax(80px, 1fr) 88px auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  &__method-head {
+    font-size: 11px;
+    color: var(--adm-text-3);
+    padding: 0 2px;
+  }
+
+  &__method-row {
+    input[type='text'],
+    select {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--adm-border, #e5e7eb);
+      border-radius: 8px;
+      background: #fff;
+    }
+  }
+
+  &__method-del,
+  &__ghost-btn {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--adm-border, #e5e7eb);
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  &__method-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   &__required {

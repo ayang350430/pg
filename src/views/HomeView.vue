@@ -93,7 +93,8 @@ function bannerHref(banner) {
 }
 
 function onBannerClick(banner) {
-  if (banner?.href) router.push(banner.href)
+  if (!auth.isLoggedIn || !banner?.href) return
+  router.push(banner.href)
 }
 
 function goPgLobby() {
@@ -182,7 +183,7 @@ onUnmounted(() => {
         class="super-home__banner"
         :class="{
           'super-home__banner--active': i === bannerIndex,
-          'super-home__banner--click': !!banner.href,
+          'super-home__banner--click': auth.isLoggedIn && !!banner.href,
         }"
         @click="onBannerClick(banner)"
       >

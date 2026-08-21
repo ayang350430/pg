@@ -26,6 +26,8 @@ const mode = ref('login')
 const username = ref('')
 const password = ref('')
 const phone = ref('')
+const firstName = ref('')
+const lastName = ref('')
 const inviteCode = ref('')
 const remember = ref(false)
 const showPassword = ref(false)
@@ -119,13 +121,24 @@ function onCaptchaSuccess() {
 }
 
 async function submitRegister() {
-  loading.value = true
   error.value = ''
+  if (!String(firstName.value || '').trim() || !String(lastName.value || '').trim()) {
+    error.value = t('auth.nameRequired')
+    return
+  }
+  const phoneDigits = String(phone.value || '').replace(/\D/g, '')
+  if (phoneDigits.length < 8) {
+    error.value = t('auth.phoneRequired')
+    return
+  }
+  loading.value = true
   try {
     await auth.register({
       username: username.value,
       password: password.value,
       phone: phone.value,
+      firstName: firstName.value.trim(),
+      lastName: lastName.value.trim(),
       invitationCode: inviteCode.value,
     })
     closeLogin()
@@ -218,6 +231,18 @@ async function submitRegister() {
             <input v-model="username" type="text" :placeholder="t('auth.usernamePlaceholder')" required />
           </div>
           <div class="auth-panel__field">
+            <i class="iconfont icon-user" />
+            <input v-model="firstName" type="text" :placeholder="t('auth.firstName')" required autocomplete="given-name" />
+          </div>
+          <div class="auth-panel__field">
+            <i class="iconfont icon-user" />
+            <input v-model="lastName" type="text" :placeholder="t('auth.lastName')" required autocomplete="family-name" />
+          </div>
+          <div class="auth-panel__field">
+            <i class="iconfont icon-service" />
+            <input v-model="phone" type="tel" :placeholder="t('auth.phonePlaceholder')" required autocomplete="tel" />
+          </div>
+          <div class="auth-panel__field">
             <i class="iconfont icon-password" />
             <input
               v-model="password"
@@ -235,10 +260,6 @@ async function submitRegister() {
                 <line x1="1" y1="1" x2="23" y2="23" />
               </svg>
             </button>
-          </div>
-          <div class="auth-panel__field">
-            <i class="iconfont icon-service" />
-            <input v-model="phone" type="tel" :placeholder="t('auth.phone')" />
           </div>
           <div class="auth-panel__field">
             <i class="iconfont icon-code" />

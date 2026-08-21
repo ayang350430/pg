@@ -6,8 +6,12 @@ import { useWalletStore, useAuthStore } from '@/stores'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import PageNavbar from '@/components/PageNavbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import PayerBindModal from '@/components/PayerBindModal.vue'
 import api from '@/api'
 import { copyToClipboard } from '@/utils/clipboard'
+import { needsPayerBind, isPayerBindError } from '@/utils/payer'
+import { rememberDepositOrder } from '@/utils/depositOrder'
+import { useDepositResult } from '@/composables/useDepositResult'
 
 const route = useRoute()
 const router = useRouter()
@@ -27,13 +31,17 @@ const usdtAddress = ref('')
 const depositOrder = ref(null)
 const withdrawOrder = ref(null)
 const message = ref('')
+const messageTone = ref('ok')
 const loading = ref(false)
+const bindOpen = ref(false)
+const pendingMerchant = ref(false)
 const claimGift = ref(true)
 const paymentConfig = ref(null)
 const payCurrencyType = ref('usdt')
 const cnySubMode = ref('qrcode')
 const cnyQrChannel = ref('wechat')
 let pollTimer = null
+const { showDepositFail, showDepositSuccess } = useDepositResult()
 
 const depositCfg = computed(() => paymentConfig.value?.deposit || null)
 
@@ -41,11 +49,19 @@ const depositCfg = computed(() => paymentConfig.value?.deposit || null)
 const amountShowsFiat = computed(() => isFiat.value || payCurrencyType.value === 'cny')
 
 const amountUnit = computed(() => {
+  if (payCurrencyType.value === 'cny' && cnySubMode.value === 'merchant' && activeMerchantMethod.value) {
+    return String(activeMerchantMethod.value.currency || 'USD').toUpperCase()
+  }
   if (payCurrencyType.value === 'cny') return 'CNY'
   return unit.value
 })
 
 const amountRate = computed(() => {
+  if (payCurrencyType.value === 'cny' && cnySubMode.value === 'merchant') {
+    const method = activeMerchantMethod.value
+    const currency = String(method?.currency || 'USD').toUpperCase()
+    return Number(method?.rate) || Number(payRates.value[currency]) || 1
+  }
   if (payCurrencyType.value === 'cny' && fx.gameCurrency !== 'CNY') {
     return lineRate('CNY') || depositCfg.value?.cny?.cnyPerUsdt || 7.2
   }
@@ -133,6 +149,26 @@ const merchantLabel = computed(() => {
   return provider ? `${provider}` : null
 })
 
+const merchantMethods = computed(() => {
+  const methods = depositCfg.value?.cny?.merchant?.methods
+  return Array.isArray(methods) ? methods.filter((item) => item?.code) : []
+})
+
+const merchantMethodCode = ref('')
+
+const payRates = computed(() => depositCfg.value?.cny?.payRates || {
+  USD: 1,
+  CNY: Number(depositCfg.value?.cny?.cnyPerUsdt) || 7.2,
+  HKD: 7.85,
+  BRL: 5.5,
+})
+
+const activeMerchantMethod = computed(() => (
+  merchantMethods.value.find((item) => item.code === merchantMethodCode.value)
+  || merchantMethods.value[0]
+  || null
+))
+
 onMounted(async () => {
   if (route.query.tab === 'deposit') {
     router.replace('/deposit')
@@ -155,6 +191,9 @@ onMounted(async () => {
     else if (qrReady.value) cnySubMode.value = 'qrcode'
     else if (merchantReady.value) cnySubMode.value = 'merchant'
     if (!wechatReady.value && alipayReady.value) cnyQrChannel.value = 'alipay'
+    if (!merchantMethodCode.value && merchantMethods.value[0]?.code) {
+      merchantMethodCode.value = merchantMethods.value[0].code
+    }
   } catch { /* ignore */ }
   await Promise.all([wallet.fetchBalance(), wallet.fetchHistory(), wallet.fetchRechargeOptions()])
   if (auth.user?.usdtAddress) usdtAddress.value = auth.user.usdtAddress
@@ -193,9 +232,27 @@ watch(payCurrencyType, () => {
   if (selectedOption.value) selectOption(selectedOption.value)
 })
 
+watch([cnySubMode, merchantMethodCode], () => {
+  if (selectedOption.value) selectOption(selectedOption.value)
+})
+
 function selectOption(opt) {
   selectedOption.value = opt
   amount.value = String(toAmountDisplay(opt.money))
+}
+
+function showWalletMsg(text, tone = 'ok') {
+  message.value = text
+  messageTone.value = tone
+}
+
+function creditedText(data) {
+  const usdt = Number(data?.amountBrl || 0) + Number(data?.giftBrl || 0)
+  if (!usdt) return ''
+  return t('depositPage.credited', {
+    amount: usdtToDisplay(usdt).toFixed(2),
+    unit: unit.value,
+  })
 }
 
 function startDepositPolling(orderId) {
@@ -208,13 +265,16 @@ function startDepositPolling(orderId) {
         clearInterval(pollTimer)
         await wallet.fetchBalance()
         await auth.fetchProfile()
-        message.value = t('wallet.orderCompleted')
-      } else if (res.data.status === 'expired') {
+        showWalletMsg(t('wallet.orderCompleted'), 'ok')
+        showDepositSuccess(creditedText(res.data))
+      } else if (res.data.status === 'expired' || res.data.status === 'rejected' || res.data.status === 'failed') {
         clearInterval(pollTimer)
-        message.value = t('wallet.orderExpired')
+        const failText = res.data.status === 'expired' ? t('depositPage.resultExpired') : t('depositPage.resultRejected')
+        showWalletMsg(failText, 'err')
+        showDepositFail(failText)
       }
     } catch { /* ignore */ }
-  }, 5000)
+  }, 3000)
 }
 
 // start withdraw polling
@@ -241,15 +301,20 @@ function startWithdrawPolling(orderId) {
 async function handleDeposit() {
   const val = Number(amount.value)
   if (!val || val < minDeposit.value) {
-    message.value = `最低充值 ${minDeposit.value} ${unit.value}`
+    showWalletMsg(`最低充值 ${minDeposit.value} ${unit.value}`, 'err')
     return
   }
   if (payCurrencyType.value === 'cny' && cnySubMode.value === 'merchant' && !merchantReady.value) {
-    message.value = t('wallet.cnyMerchantPending')
+    showWalletMsg(t('wallet.cnyMerchantPending'), 'err')
+    return
+  }
+  if (payCurrencyType.value === 'cny' && cnySubMode.value === 'merchant' && needsPayerBind(auth.user)) {
+    pendingMerchant.value = true
+    bindOpen.value = true
     return
   }
   loading.value = true
-  message.value = ''
+  showWalletMsg('')
   depositOrder.value = null
   try {
     const usdtVal = amountShowsFiat.value ? inputToUsdt(val) : val
@@ -260,19 +325,39 @@ async function handleDeposit() {
     const res = await wallet.deposit(usdtVal, gift, {
       payMethod,
       cnyChannel: cnyQrChannel.value,
+      methodCode: cnySubMode.value === 'merchant' ? merchantMethodCode.value : '',
     })
     depositOrder.value = res.data
-    message.value = res.data.manualReview ? t('wallet.cnyManualPending') : t('wallet.orderPending')
+    if (res.data.orderId) rememberDepositOrder(res.data.orderId)
     if (res.data.paymentUrl) {
       window.location.assign(res.data.paymentUrl)
       return
     }
+    if (!res.data.manualReview && payMethod === 'cny_merchant') {
+      showWalletMsg(t('depositPage.noPayUrl'), 'err')
+      showDepositFail(t('depositPage.noPayUrl'))
+      return
+    }
+    showWalletMsg(res.data.manualReview ? t('wallet.cnyManualPending') : t('wallet.orderPending'), 'ok')
     startDepositPolling(res.data.orderId)
   } catch (e) {
-    message.value = e.message
+    if (isPayerBindError(e.message)) {
+      pendingMerchant.value = true
+      bindOpen.value = true
+      return
+    }
+    showWalletMsg(e.message, 'err')
+    showDepositFail(e.message || t('depositPage.resultFail'))
   } finally {
     loading.value = false
   }
+}
+
+async function onPayerSaved() {
+  bindOpen.value = false
+  if (!pendingMerchant.value) return
+  pendingMerchant.value = false
+  await handleDeposit()
 }
 
 function isValidTronAddress(addr) {
@@ -445,6 +530,22 @@ function txAmountLabel(tx) {
         <p v-if="cnySubMode === 'merchant' && merchantReady" class="wallet-hub__notice wallet-hub__notice--info">
           {{ depositCfg?.cny?.merchant?.note }}
         </p>
+        <div v-if="cnySubMode === 'merchant' && merchantMethods.length" class="wallet-hub__chips wallet-hub__chips--sub">
+          <button
+            v-for="item in merchantMethods"
+            :key="item.code"
+            type="button"
+            class="wallet-hub__chip"
+            :class="{ 'wallet-hub__chip--active': merchantMethodCode === item.code }"
+            @click="merchantMethodCode = item.code"
+          >
+            {{ item.label || item.code }}
+            <small v-if="item.currency"> {{ item.currency }}</small>
+          </button>
+        </div>
+        <p v-if="cnySubMode === 'merchant' && amountUnit" class="wallet-hub__notice wallet-hub__notice--info">
+          {{ t('depositPage.collectCurrency', { unit: amountUnit }) }}
+        </p>
         <div v-if="cnySubMode === 'qrcode'" class="wallet-hub__chips wallet-hub__chips--sub">
           <button
             v-if="wechatReady"
@@ -499,7 +600,7 @@ function txAmountLabel(tx) {
         {{ t('wallet.cnyPayAmount') }}: <strong>{{ cnyPayPreview }} CNY</strong>
       </p>
       <p v-else-if="(preferCnyPay || payCurrencyType === 'cny') && cnySubMode === 'merchant' && merchantReady" class="wallet-hub__preview">
-        {{ t('wallet.cnyPayAmount') }}: <strong>{{ cnyPayPreview }} CNY</strong>
+        {{ t('wallet.cnyPayAmount') }}: <strong>{{ Number(amount || 0).toFixed(2) }} {{ amountUnit }}</strong>
       </p>
 
       <button
@@ -638,8 +739,9 @@ function txAmountLabel(tx) {
       <EmptyState v-if="!wallet.history.length" :text="t('common.noData')" />
     </section>
 
-    <p v-if="message" class="toast">{{ message }}</p>
+    <p v-if="message" class="toast" :class="{ 'toast--err': messageTone === 'err' }">{{ message }}</p>
     </div>
+    <PayerBindModal :open="bindOpen" @close="bindOpen = false" @saved="onPayerSaved" />
   </div>
 </template>
 
@@ -824,6 +926,11 @@ function txAmountLabel(tx) {
     font-weight: 600;
     color: var(--text-secondary);
     transition: all 0.2s;
+
+    small {
+      font-weight: 700;
+      color: #15803d;
+    }
 
     &--sm {
       min-width: 120px;

@@ -29,7 +29,7 @@ export default defineConfig(({ mode }) => {
       manifest: {
         name: 'Panda Herói',
         short_name: 'Panda Herói',
-        description: 'Panda Herói - 精品电子游戏平台，注册即享奖励',
+        description: 'Panda Herói',
         theme_color: '#1a0a2e',
         background_color: '#1a0a2e',
         display: 'standalone',

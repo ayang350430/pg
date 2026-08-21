@@ -1418,9 +1418,10 @@ onUnmounted(() => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px 16px;
-  padding: 12px 14px;
+  gap: 8px 12px;
+  padding: 8px 16px;
   border-top: 1px solid var(--adm-card-border, rgba(255, 255, 255, 0.08));
+  background: var(--adm-table-head-bg);
 }
 
 .admin-page__dot {

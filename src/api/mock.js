@@ -225,6 +225,16 @@ export async function mockRequest(method, url, data) {
     return { ok: true, data: mockUser }
   }
 
+  if (url === '/user/contact' && method === 'POST') {
+    Object.assign(mockUser, {
+      phone: data.phone || mockUser.phone,
+      payerPhone: data.phone || mockUser.payerPhone,
+      payerFirstName: data.firstName || mockUser.payerFirstName,
+      payerLastName: data.lastName || mockUser.payerLastName,
+    })
+    return { ok: true, data: mockUser }
+  }
+
   if (url === '/providers/list') {
     const { providers } = await import('../data/homeData.js')
     return { ok: true, data: providers }

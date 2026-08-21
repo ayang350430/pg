@@ -12,12 +12,10 @@ const pendingCount = ref(0)
 const total = ref(0)
 const page = ref(1)
 const pageSize = ref(20)
-const totalPages = ref(1)
 const msg = ref('')
 const loading = ref(false)
 const txHashInput = ref('')
 const confirmId = ref(null)
-const userPanel = ref(null)
 
 const statusLabel = {
   pending: '待确认',
@@ -56,7 +54,6 @@ async function load() {
     pendingCount.value = res.data.pendingCount || 0
     page.value = Number(res.data.page) || page.value
     pageSize.value = Number(res.data.pageSize) || pageSize.value
-    totalPages.value = Number(res.data.totalPages) || 1
   } finally {
     loading.value = false
   }
@@ -87,15 +84,6 @@ function onPageSizeChange() {
   load()
 }
 
-async function openUserHistory(userId) {
-  const res = await adminApi.deposits.userHistory(userId)
-  userPanel.value = res.data
-}
-
-function closeUserPanel() {
-  userPanel.value = null
-}
-
 function startConfirm(id) {
   confirmId.value = id
   txHashInput.value = ''
@@ -113,7 +101,6 @@ async function confirmOrder() {
     msg.value = '已确认到账，余额已入账'
     cancelConfirm()
     await load()
-    if (userPanel.value) await openUserHistory(userPanel.value.user.id)
   } catch (e) {
     alert(e.message)
   }
@@ -126,7 +113,6 @@ async function rejectOrder(id) {
     await adminApi.deposits.reject(id, reason || '未到账')
     msg.value = '已拒绝到账，余额未入账'
     await load()
-    if (userPanel.value) await openUserHistory(userPanel.value.user.id)
   } catch (e) {
     alert(e.message)
   }
@@ -134,6 +120,36 @@ async function rejectOrder(id) {
 
 function formatTime(v) {
   return formatAdminTime(v)
+}
+
+function hasNotify(o) {
+  const n = o?.notify
+  if (!n || typeof n !== 'object') return false
+  return Boolean(
+    n.platformOrderNo
+    || n.merchantOrderNo
+    || n.orderAmount
+    || n.orderFee
+    || n.orderStatus === 0
+    || n.orderStatus
+    || n.payTime
+    || n.createTime,
+  )
+}
+
+function notifyStatusText(v) {
+  const n = Number(v)
+  if (n === 10) return '10 已支付'
+  if (n === 0) return '0 未支付'
+  if (n === 12) return '12 已退款'
+  if (v === '' || v == null) return '-'
+  return String(v)
+}
+
+function notifyUnix(sec) {
+  const n = Number(sec)
+  if (!n) return '-'
+  return formatAdminTime(n * 1000)
 }
 
 const emptyText = computed(() => (loading.value ? '加载中…' : '暂无记录'))
@@ -204,44 +220,53 @@ onMounted(load)
       </div>
     </div>
 
-    <p class="text-muted admin-page__summary">共 {{ total }} 条记录 · 第 {{ page }} / {{ totalPages }} 页</p>
-
     <div class="admin-page__table card admin-page__table--deposit">
-      <div class="admin-page__thead">
-        <span>用户</span>
-        <span>到账 (USDT)</span>
-        <span>赠送</span>
-        <span>应付</span>
-        <span>方式</span>
-        <span>状态</span>
-        <span>时间</span>
-        <span>操作</span>
-      </div>
-      <div v-if="!orders.length" class="admin-page__empty">{{ emptyText }}</div>
-      <div v-for="o in orders" :key="o.id" class="admin-page__row">
-        <span>
-          <button type="button" class="admin-page__link" @click="openUserHistory(o.userId)">
-            {{ o.username || `#${o.userId}` }}
-          </button>
-        </span>
-        <span><strong>{{ o.amountBrl?.toFixed(2) }}</strong></span>
-        <span>{{ o.giftBrl > 0 ? `+${o.giftBrl.toFixed(2)}` : '-' }}</span>
-        <span class="text-gold">{{ o.payAmount }} {{ o.payCurrency }}</span>
-        <span>{{ methodText(o) }}</span>
-        <span><span class="adm-status" :class="`adm-status--${o.status}`">{{ statusLabel[o.status] || o.status }}</span></span>
-        <span>{{ formatTime(o.createdAt) }}</span>
-        <span class="admin-page__row-actions">
-          <template v-if="o.status === 'pending'">
-            <button type="button" class="btn btn--primary btn--sm" @click="startConfirm(o.id)">确认到账</button>
-            <button type="button" class="btn btn--danger btn--sm" @click="rejectOrder(o.id)">拒绝到账</button>
-          </template>
-          <small v-else-if="o.txHash" class="text-muted">{{ o.txHash.slice(0, 16) }}…</small>
-        </span>
+      <div class="admin-page__table-scroll">
+        <div class="admin-page__thead">
+          <span>用户</span>
+          <span>到账 (USDT)</span>
+          <span>赠送</span>
+          <span>应付</span>
+          <span>方式</span>
+          <span>状态</span>
+          <span>时间</span>
+          <span>操作</span>
+        </div>
+        <div v-if="!orders.length" class="admin-page__empty">{{ emptyText }}</div>
+        <div v-for="o in orders" :key="o.id" class="admin-page__block">
+          <div class="admin-page__row">
+            <span>{{ o.username || `#${o.userId}` }}</span>
+            <span><strong>{{ o.amountBrl?.toFixed(2) }}</strong></span>
+            <span>{{ o.giftBrl > 0 ? `+${o.giftBrl.toFixed(2)}` : '-' }}</span>
+            <span class="text-gold">{{ o.payAmount }} {{ o.payCurrency }}</span>
+            <span>{{ methodText(o) }}</span>
+            <span><span class="adm-status" :class="`adm-status--${o.status}`">{{ statusLabel[o.status] || o.status }}</span></span>
+            <span>{{ formatTime(o.createdAt) }}</span>
+            <span class="admin-page__row-actions">
+              <template v-if="o.status === 'pending'">
+                <button type="button" class="btn btn--primary btn--sm" @click="startConfirm(o.id)">确认到账</button>
+                <button type="button" class="btn btn--danger btn--sm" @click="rejectOrder(o.id)">拒绝到账</button>
+              </template>
+              <small v-else-if="o.txHash" class="text-muted admin-page__hash" :title="o.txHash">{{ o.txHash.slice(0, 16) }}…</small>
+            </span>
+          </div>
+          <div v-if="hasNotify(o)" class="admin-page__notify">
+            <span>平台单号 {{ o.notify.platformOrderNo || '-' }}</span>
+            <span>商户单号 {{ o.notify.merchantOrderNo || o.id }}</span>
+            <span>金额 {{ o.notify.orderAmount || '-' }}</span>
+            <span>手续费 {{ o.notify.orderFee || '-' }}</span>
+            <span>状态 {{ notifyStatusText(o.notify.orderStatus) }}</span>
+            <span>付款 {{ notifyUnix(o.notify.payTime) }}</span>
+            <span>创建 {{ notifyUnix(o.notify.createTime) }}</span>
+          </div>
+        </div>
       </div>
       <div class="admin-page__pager">
         <ElPagination
           background
+          small
           layout="total, sizes, prev, pager, next, jumper"
+          :pager-count="7"
           :total="total"
           v-model:current-page="page"
           v-model:page-size="pageSize"
@@ -265,32 +290,16 @@ onMounted(load)
       </div>
     </div>
 
-    <div v-if="userPanel" class="admin-page__user-panel card">
-      <div class="admin-page__user-head">
-        <h3>用户充值记录 — {{ userPanel.user.username }}</h3>
-        <button type="button" class="btn btn--ghost btn--sm" @click="closeUserPanel">关闭</button>
-      </div>
-      <p class="text-muted">
-        用户ID: {{ userPanel.user.id }} · 余额 {{ Number(userPanel.user.balance).toFixed(2) }}
-        · 累计充值 {{ userPanel.totalDeposited?.toFixed(2) }}
-      </p>
-      <div class="admin-page__user-list">
-        <div v-for="item in userPanel.items" :key="item.id" class="admin-page__user-row">
-          <span>{{ formatTime(item.createdAt) }}</span>
-          <span>{{ item.amountBrl?.toFixed(2) }} USDT{{ item.giftBrl > 0 ? ` +${item.giftBrl} 赠送` : '' }}</span>
-          <span>{{ methodText(item) }}</span>
-          <span class="adm-status" :class="`adm-status--${item.status}`">{{ statusLabel[item.status] || item.status }}</span>
-        </div>
-        <p v-if="!userPanel.items.length" class="text-muted">该用户暂无充值记录</p>
-      </div>
-    </div>
-
     <p v-if="msg" class="admin-page__msg">{{ msg }}</p>
   </div>
 </template>
 
 <style scoped lang="scss">
 @import './admin-module.scss';
+
+.admin-page {
+  max-width: 1240px;
+}
 
 .admin-page__table--deposit {
   .admin-page__thead,
@@ -303,6 +312,34 @@ onMounted(load)
     flex-direction: row;
     flex-wrap: wrap;
     min-width: 200px;
+  }
+
+  .admin-page__block {
+    border-bottom: 1px solid var(--adm-row-border);
+  }
+
+  .admin-page__hash {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: 'SF Mono', Consolas, monospace;
+    font-size: 11px;
+  }
+
+  .admin-page__notify {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 16px 10px;
+    font-size: 11px;
+    color: var(--adm-text-3, #8a8378);
+
+    span {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--adm-perm-bg, rgba(28, 25, 20, 0.04));
+    }
   }
 }
 

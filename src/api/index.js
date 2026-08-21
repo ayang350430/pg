@@ -85,6 +85,7 @@ export const api = {
   getProfile: () => request('GET', '/user/profile'),
   getAvatarPresets: () => request('GET', '/user/avatar-presets'),
   updateAvatar: (payload) => request('POST', '/user/avatar', payload),
+  updateContact: (payload) => request('POST', '/user/contact', payload),
   getProviders: () => request('GET', '/providers/list'),
   getGameCategories: () => request('GET', '/games/categories'),
   getGames: (params) => request('GET', '/games/list', params),

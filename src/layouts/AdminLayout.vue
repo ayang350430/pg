@@ -49,11 +49,12 @@ const moduleRoutes = {
   team: { path: '/admin/team', label: '代理中心', icon: 'team' },
   support: { path: '/admin/support', label: '客服配置', icon: 'support' },
   support_chat: { path: '/admin/support-chat', label: '在线客服', icon: 'support' },
+  logs: { path: '/admin/logs', label: '日志管理', icon: 'logs' },
   permissions: { path: '/admin/permissions', label: '账号权限', icon: 'shield' },
 }
 
 const navItems = computed(() => {
-  const order = ['dashboard', 'team', 'banners', 'home_announcement', 'cashback', 'first_deposit', 'vip', 'activities', 'deposits', 'withdrawals', 'locales', 'display_currency', 'users', 'payment', 'support_chat', 'support', 'permissions']
+  const order = ['dashboard', 'team', 'banners', 'home_announcement', 'cashback', 'first_deposit', 'vip', 'activities', 'deposits', 'withdrawals', 'locales', 'display_currency', 'users', 'payment', 'support_chat', 'support', 'logs', 'permissions']
   const items = admin.modules
     .map((m) => ({
       key: m.key,
@@ -95,6 +96,7 @@ const roleLabel = computed(() => {
   const role = admin.admin?.role
   if (role === 'admin') return '管理员'
   if (role === 'cs') return '客服'
+  if (role === 'developer') return '开发人员'
   return '代理运营'
 })
 
@@ -169,6 +171,9 @@ async function onLogout() {
             </template>
             <template v-else-if="item.icon === 'support'">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </template>
+            <template v-else-if="item.icon === 'logs'">
+              <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
             </template>
             <template v-else>
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />

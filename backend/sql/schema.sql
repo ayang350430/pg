@@ -165,6 +165,8 @@ CREATE TABLE IF NOT EXISTS deposit_orders (
   created_at DATETIME NOT NULL,
   expires_at BIGINT NOT NULL,
   completed_at DATETIME NULL,
+  notify_payload JSON NULL,
+  notify_at DATETIME NULL,
   INDEX idx_deposit_status (status),
   INDEX idx_deposit_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

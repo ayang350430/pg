@@ -15,6 +15,8 @@ const form = ref({
   username: '',
   password: '',
   confirmPassword: '',
+  firstName: '',
+  lastName: '',
   phone: '',
   invitationCode: '',
 })
@@ -27,6 +29,15 @@ onMounted(() => {
 
 async function handleRegister() {
   error.value = ''
+  if (!String(form.value.firstName || '').trim() || !String(form.value.lastName || '').trim()) {
+    error.value = t('auth.nameRequired')
+    return
+  }
+  const phoneDigits = String(form.value.phone || '').replace(/\D/g, '')
+  if (phoneDigits.length < 8) {
+    error.value = t('auth.phoneRequired')
+    return
+  }
   if (form.value.password !== form.value.confirmPassword) {
     error.value = 'Passwords do not match'
     return
@@ -58,8 +69,16 @@ async function handleRegister() {
           <input v-model="form.username" type="text" required />
         </label>
         <label>
+          <span class="auth-page__label">{{ t('auth.firstName') }}</span>
+          <input v-model="form.firstName" type="text" required autocomplete="given-name" />
+        </label>
+        <label>
+          <span class="auth-page__label">{{ t('auth.lastName') }}</span>
+          <input v-model="form.lastName" type="text" required autocomplete="family-name" />
+        </label>
+        <label>
           <span class="auth-page__label">{{ t('auth.phone') }}</span>
-          <input v-model="form.phone" type="tel" placeholder="+55" />
+          <input v-model="form.phone" type="tel" :placeholder="t('auth.phonePlaceholder')" required autocomplete="tel" />
         </label>
         <label>
           <span class="auth-page__label">{{ t('auth.password') }}</span>

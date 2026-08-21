@@ -133,7 +133,7 @@
     border-radius: 8px;
   }
 
-  input:not([type='checkbox']):not([type='radio']):not([type='file']),
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.el-input__inner),
   select,
   textarea {
     background: var(--adm-input-bg);

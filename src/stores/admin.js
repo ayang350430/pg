@@ -17,6 +17,7 @@ const MODULE_LABELS = {
   users: '前台用户',
   team: '代理中心',
   support: '客服配置',
+  logs: '日志管理',
 }
 
 /** 与 backend/constants/adminModules.mjs 保持一致 */
@@ -34,6 +35,7 @@ const ALL_ADMIN_MODULE_KEYS = [
   'display_currency',
   'users',
   'support',
+  'logs',
   'permissions',
 ]
 

@@ -1,3 +1,4 @@
+import './services/adminLog.mjs'
 import express from 'express'
 import cors from 'cors'
 import bcrypt from 'bcryptjs'
@@ -16,7 +17,7 @@ import {
   handleGlobalPayNotify,
   summarizeGlobalPayNotify,
   logGlobalPayCallback,
-  settleMerchantDepositFromQuery,
+  ensureDepositNotifySchema,
   getTransactions,
   insertTransaction,
   findTransactionById,
@@ -70,6 +71,7 @@ import { ensureTransferOutboxSchema } from './services/transferOutbox.mjs'
 import { fetchProxiedImage } from './services/mediaProxy.mjs'
 import { saveAvatarUpload, resolveAvatarPreset, listAvatarPresets } from './services/uploads.mjs'
 import { buildRegisterInviteLink, resolvePublicSiteUrl } from './utils/publicSiteUrl.mjs'
+import { parseGlobalPayNotifyRaw } from './services/globalPay.mjs'
 import adminRouter from './routes/admin/index.mjs'
 import { ensureTables, seedIfEmpty } from './services/dbBootstrap.mjs'
 import { syncAdminPermissions } from './services/admin/syncPermissions.mjs'
@@ -138,8 +140,26 @@ const PORT = 8080
 const JSON_BODY_LIMIT = '10mb'
 
 app.use(cors())
-app.use(express.json({ limit: JSON_BODY_LIMIT }))
-app.use(express.urlencoded({ extended: true, limit: JSON_BODY_LIMIT }))
+app.use((req, res, next) => {
+  const url = String(req.originalUrl || req.url || '')
+  if (!url.includes('/wallet/deposit/notify/globalpay')) return next()
+  return express.raw({ type: () => true, limit: '256kb' })(req, res, (err) => {
+    if (err) return next(err)
+    const text = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : String(req.body || '')
+    req.rawBody = text
+    req.body = parseGlobalPayNotifyRaw(text, req.headers['content-type'])
+    next()
+  })
+})
+app.use(express.json({
+  limit: JSON_BODY_LIMIT,
+  type: (req) => !String(req.originalUrl || req.url || '').includes('/wallet/deposit/notify/globalpay') && req.is('json'),
+}))
+app.use(express.urlencoded({
+  extended: true,
+  limit: JSON_BODY_LIMIT,
+  type: (req) => !String(req.originalUrl || req.url || '').includes('/wallet/deposit/notify/globalpay') && req.is('urlencoded'),
+}))
 app.use('/api/admin', adminRouter)
 
 function ok(data) {
@@ -221,11 +241,17 @@ app.post('/api/auth/login', async (req, res) => {
 // 注册
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const { username, password, phone, invitationCode } = req.body || {}
+    const { username, password, phone, invitationCode, firstName, lastName } = req.body || {}
     const name = String(username || '').trim()
     if (!name || !password) return res.json(fail('请填写用户名和密码'))
     if (name.length < 3) return res.json(fail('用户名至少3个字符'))
     if (String(password).length < 6) return res.json(fail('密码至少6位'))
+    const phoneRaw = String(phone || '').trim()
+    const phoneDigits = phoneRaw.replace(/\D/g, '')
+    if (phoneDigits.length < 8) return res.json(fail('请填写有效手机号'))
+    const givenName = String(firstName || '').trim()
+    const familyName = String(lastName || '').trim()
+    if (!givenName || !familyName) return res.json(fail('请填写名和姓'))
     if (await findUserByUsername(name)) return res.json(fail('用户名已存在'))
 
     const userId = Date.now() * 1000 + randomInt(100, 999)
@@ -237,7 +263,10 @@ app.post('/api/auth/register', async (req, res) => {
       id: userId,
       username: name,
       passwordHash,
-      phone: String(phone || '').trim(),
+      phone: phoneRaw,
+      payerPhone: phoneRaw,
+      payerFirstName: givenName,
+      payerLastName: familyName,
       vipLevel: 0,
       memberSince: new Date().toISOString().slice(0, 10),
       balance: 0,
@@ -270,6 +299,22 @@ app.post('/api/auth/logout', authMiddleware, async (req, res) => {
 // 获取用户个人信息
 app.get('/api/user/profile', authMiddleware, async (req, res) => {
   res.json(ok(await publicUser(req.user)))
+})
+
+app.post('/api/user/contact', authMiddleware, async (req, res) => {
+  const phoneRaw = String(req.body?.phone || req.body?.payerPhone || '').trim()
+  const phoneDigits = phoneRaw.replace(/\D/g, '')
+  const firstName = String(req.body?.firstName || req.body?.payerFirstName || '').trim()
+  const lastName = String(req.body?.lastName || req.body?.payerLastName || '').trim()
+  if (phoneDigits.length < 8) return res.json(fail('请填写有效手机号'))
+  if (!firstName || !lastName) return res.json(fail('请填写名和姓'))
+  const user = await updateUser(req.user.id, {
+    phone: phoneRaw,
+    payerPhone: phoneRaw,
+    payerFirstName: firstName,
+    payerLastName: lastName,
+  })
+  res.json(ok(await publicUser(user)))
 })
 
 // 可选默认头像列表
@@ -788,6 +833,7 @@ app.post('/api/wallet/deposit', authMiddleware, async (req, res) => {
   const gift = Number(req.body?.gift || 0)
   const payMethod = String(req.body?.payMethod || 'usdt').toLowerCase()
   const cnyChannel = String(req.body?.cnyChannel || 'wechat').toLowerCase()
+  const methodCode = String(req.body?.methodCode || '').trim()
   const paymentInfo = await getPaymentInfo()
   const depositCfg = paymentInfo.deposit || {}
   const minDeposit = payMethod.startsWith('cny')
@@ -806,6 +852,7 @@ app.post('/api/wallet/deposit', authMiddleware, async (req, res) => {
     const order = await createDepositOrder(req.user.id, amount, gift, {
       payMethod,
       cnyChannel,
+      methodCode,
       clientIp: resolveLaunchIp(req),
       notifyUrl: `${site}/api/wallet/deposit/notify/globalpay`,
       language,
@@ -837,23 +884,15 @@ app.post('/api/wallet/deposit', authMiddleware, async (req, res) => {
 // 商户通道回调
 app.post(
   '/api/wallet/deposit/notify/globalpay',
-  express.text({ type: ['text/plain', 'text/json', 'application/octet-stream'], limit: '256kb' }),
   async (req, res) => {
     try {
       let body = req.body
       if (typeof body === 'string') {
-        const text = body.trim() // 解析 body 为 JSON 或 URLSearchParams
-        if (text.startsWith('{') || text.startsWith('[')) {
-          try { body = JSON.parse(text) } catch { body = {} }
-        } else if (text.includes('=')) {
-          body = Object.fromEntries(new URLSearchParams(text))
-        } else {
-          body = {}
-        }
+        body = parseGlobalPayNotifyRaw(body, req.headers['content-type'])
       }
-      if (!body || typeof body !== 'object') body = {}
+      if (!body || typeof body !== 'object' || Array.isArray(body)) body = {}
       console.info('[globalpay-notify] in', summarizeGlobalPayNotify(body))
-      const result = await handleGlobalPayNotify(body)
+      const result = await handleGlobalPayNotify(body, { rawBody: req.rawBody || '' })
       if (!result.ok) {
         return res.status(200).type('text/plain').send('fail')
       }
@@ -875,16 +914,8 @@ app.post(
 // 获取充值订单状态
 app.get('/api/wallet/deposit/:orderId/status', authMiddleware, async (req, res) => {
   await pollIncomingPayments()
-  let order = await getDepositOrder(req.params.orderId, req.user.id)
+  const order = await getDepositOrder(req.params.orderId, req.user.id)
   if (!order) return res.json(fail('订单不存在'))
-  if (order.payNetwork === 'MERCHANT' && (order.status === 'pending' || order.status === 'expired')) {
-    try {
-      await settleMerchantDepositFromQuery(order)
-      order = await getDepositOrder(req.params.orderId, req.user.id) || order
-    } catch (err) {
-      console.warn('[globalpay-query]', err?.message || err)
-    }
-  }
   res.json(ok({
     orderId: order.id,
     status: order.status,
@@ -1207,16 +1238,17 @@ async function start() {
     await ensureTables()
     await seedIfEmpty()
     await ensureAdminReady()
+    await ensureAdminStaffSchema()
     await syncAdminPermissions()
     await ensureDefaultBanners()
     await ensureBannersSchema()
     await ensureLocaleSettings()
     await ensureSupportSettings()
     await ensureSupportChatSchema()
-    await ensureAdminStaffSchema()
     await ensureHomeAnnouncementSettings()
     await ensureMerchantApiSettings()
     await ensurePaymentSettings()
+    await ensureDepositNotifySchema()
     await ensurePartnershipSettings()
     await ensureGameCurrencySettings()
     await ensureUserSchema()

@@ -33,6 +33,8 @@ async function submit() {
       withdrawals: '/admin/withdrawals',
       locales: '/admin/locales',
       display_currency: '/admin/display-currency',
+      support_chat: '/admin/support-chat',
+      logs: '/admin/logs',
       permissions: '/admin/permissions',
     }
     router.replace(pathMap[first?.key] || '/admin/banners')
@@ -56,7 +58,7 @@ async function submit() {
         <span class="admin-login__logo">PG</span>
         <div>
           <h1>管理后台</h1>
-          <p>管理员 / 代理运营登录</p>
+          <p>管理员 / 代理运营 / 开发人员登录</p>
         </div>
       </div>
 
