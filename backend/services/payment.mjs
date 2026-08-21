@@ -170,7 +170,7 @@ function resolvePayinPayer(user = {}) {
   const last = String(user.payerLastName || '').trim()
   if (first && last) return { mobile, firstName: first, lastName: last }
   const uname = String(user.username || '').trim()
-  const parts = uname.split(/[\s._-]+/).filter(Boolean)
+  const parts = uname.split(/[\s._-]+/).filter((part) => /[A-Za-z\u00C0-\u024F]/.test(part))
   if (parts.length >= 2) {
     return {
       mobile,
@@ -179,7 +179,7 @@ function resolvePayinPayer(user = {}) {
     }
   }
   const single = (parts[0] || 'Player').slice(0, 64)
-  return { mobile, firstName: single, lastName: single }
+  return { mobile, firstName: single, lastName: 'Hero' }
 }
 
 // 创建存款订单（amount 为 USDT 到账本金，数据库字段 amount_brl 为历史命名）

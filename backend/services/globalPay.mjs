@@ -157,6 +157,35 @@ function mapLanguage(language) {
   return 'en-US'
 }
 
+function lettersName(value, fallback) {
+  const s = String(value || '').trim()
+  if (/[A-Za-z\u00C0-\u024F]/.test(s)) return s.slice(0, 64)
+  return fallback
+}
+
+function resolvePayinIdentity({
+  identityNo,
+  firstName,
+  lastName,
+  userMobileNumber,
+  userUniqueId,
+} = {}) {
+  const cpf = String(identityNo || '').replace(/\D/g, '')
+  const mobile = String(userMobileNumber || '').replace(/\D/g, '')
+  let idNo = cpf.length >= 8 ? cpf : mobile
+  if (idNo.length < 8) {
+    idNo = String(userUniqueId || '').replace(/\D/g, '').padStart(11, '8').slice(-11)
+  }
+  const first = lettersName(firstName, 'Player')
+  const last = lettersName(lastName, 'Hero')
+  return {
+    identityNo: idNo,
+    identityName: `${first} ${last}`.trim(),
+    firstName: first,
+    lastName: last,
+  }
+}
+
 function compactContent(fields = {}) {
   const content = {}
   for (const [key, value] of Object.entries(fields)) {
@@ -434,6 +463,13 @@ export async function createGlobalPayOrder({
   if (!notify) throw new Error('商户通道回调地址无效')
   const ip = String(clientIp || '').trim() || '8.8.8.8'
 
+  const identity = resolvePayinIdentity({
+    identityNo,
+    firstName,
+    lastName,
+    userMobileNumber,
+    userUniqueId,
+  })
   const content = compactContent({
     merchantTradeNo: String(merchantTradeNo),
     notifyUrl: notify,
@@ -443,9 +479,10 @@ export async function createGlobalPayOrder({
     userUniqueId: String(userUniqueId || '').trim(),
     language: mapLanguage(language),
     userMobileNumber: String(userMobileNumber || '').replace(/\D/g, ''),
-    identityNo: String(identityNo || '').replace(/\D/g, ''),
-    firstName: String(firstName || '').trim(),
-    lastName: String(lastName || '').trim(),
+    identityNo: identity.identityNo,
+    identityName: identity.identityName,
+    firstName: identity.firstName,
+    lastName: identity.lastName,
     userEmail: String(userEmail || '').trim(),
   })
 
